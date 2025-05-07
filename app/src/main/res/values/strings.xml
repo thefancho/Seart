@@ -1,0 +1,41 @@
+<resources>
+    <string name="app_name">Proyecto Integrado</string>
+
+
+    //Titulos
+    <string name="T_artistas">artistas</string>
+    <string name="T_inicio">Inicio</string>
+    <string name="T_solicitudes">solicitudes</string>
+    <string name="T_login">Login</string>
+    <string name="T_registro">Registro</string>
+
+
+    //Errores
+    <string name="error_vacio">Rellene todos los campos</string>
+    <string name="error_email_invalido">Email no valido</string>
+    <string name="error_password_invalida">Mínimo 7 caracteres</string>
+    <string name="error_password_no_coincide">la contraseñas deben ser la misma</string>
+    <string name="error_Registro">Ocurrio un error al registrarse, porfavor intentelo mas tarde</string>
+    <string name="error_Login">Ocurrio un error al Loguearse, porfavor intentelo de nuevo</string>
+    <string name="error_correcto">Enhorabuena registro realizado</string>
+
+
+    //registro
+    <string name="p_login">Login</string>
+    <string name="p_registro">Registrar usuario</string>
+    <string name="t_sin_cuenta">¿No tiene cuenta?</string>
+    <string name="t_registrar"> Registrarme</string>
+    <string name="ph_nombre">Nombre</string>
+    <string name="ph_email">Email</string>
+    <string name="ph_password">Contraseña</string>
+    <string name="ph_check_password">Confirmar Contraseña</string>
+    <string name="btn_login">Iniciar Sesión</string>
+    <string name="btn_Registrar">Registrarme ahora</string>
+    <string name="error_usuario_ya_existe">Error, correo ya registrado</string>
+    <string name="error_guardar_usuario">Error, al guardar usuario</string>
+    <string name="error_verificar_usuario">Error, al verificar al usuario</string>
+    <string name="error_usuario_no_registrado">Error, usuario no registrado</string>
+    <string name="menu_opciones">opciones menu\n</string>
+    <string name="mi_perfil">mi perfil</string>
+    <string name="cerrar_sesion">cerrar sesion</string>
+</resources>

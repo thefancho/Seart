@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "270825083748",
+    "project_id": "proyecto-integrado-seart",
+    "storage_bucket": "proyecto-integrado-seart.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:270825083748:android:d20ca6b3b66a51c829e071",
+        "android_client_info": {
+          "package_name": "com.example.proyectointegrado"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfJ8whihHSjfGEeRib0t7K8OdKuION1eE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
