@@ -4,5 +4,6 @@ import com.example.proyectointegrado.modelo.Chat
 import com.example.proyectointegrado.modelo.Usuario
 
 data class ArtistasEstado(
-    val artistas: List<Usuario> = emptyList()
+    val artistas: List<Usuario> = emptyList(),
+    val cargando: Boolean = false
 )

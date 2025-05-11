@@ -119,7 +119,7 @@ fun CuerpoRegistro(
             Spacer(Modifier.padding(16.dp))
             BtnRegistrar {
                 corutina.launch {
-                    viewModel.btnRegistrarOnClick(nombre.value,email.value,password.value,checkPassword.value)}
+                    viewModel.btnRegistrarOnClick(nombre.value,email.value.trim(),password.value,checkPassword.value)}
             }
 
         }

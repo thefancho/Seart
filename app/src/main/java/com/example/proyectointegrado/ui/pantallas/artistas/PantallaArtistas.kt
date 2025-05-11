@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.modelo.Usuario
+import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.NavBar
 import com.example.proyectointegrado.ui.componentes.topBar.TopBar
 
@@ -59,8 +60,12 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit) 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        ListaArtistas(estado.artistas) { artistaId ->
-            viewModel.crearChatConArtista(artistaId, navegarChat)
+        if(estado.cargando){
+            Carga()
+        }else{
+            ListaArtistas(estado.artistas) { artistaId ->
+                viewModel.crearChatConArtista(artistaId, navegarChat)
+            }
         }
     }
 }

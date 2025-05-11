@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.modelo.Chat
+import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.Titulo
 import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
 
@@ -87,11 +88,14 @@ fun CuerpoMisChats(viewModel: MisChatsViewModel, navegarChat: (String) -> Unit) 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (estado.misChats.isEmpty()) {
+        if (estado.cargando) {
+            Carga()
+        }else if (estado.misChats.isEmpty()) {
             Titulo("Todavía no tienes chats", null)
-        } else {
+        }else {
             ChatsList(chats = estado.misChats, onChatSelected = navegarChat)
         }
+
     }
 }
 

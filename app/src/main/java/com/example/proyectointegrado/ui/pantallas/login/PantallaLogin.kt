@@ -103,7 +103,7 @@ fun CuerpoLogin(
             CampoEmail(estado.email) { viewModel.alModificarLogin(it, estado.password) }
             ErrorEmail(estado.email,estado.intentosLogin, viewModel.emailValido(estado.email))
             Spacer(Modifier.padding(16.dp))
-            CampoPassword(estado.password,estado.passwordVisible,{viewModel.cambiarVisible()},{viewModel.alModificarLogin(estado.email, it) })
+            CampoPassword(estado.password,estado.passwordVisible,{viewModel.cambiarVisible()},{viewModel.alModificarLogin(estado.email.trim(), it) })
             ErrorPassword(estado.password,estado.intentosLogin, viewModel.passwordValida(estado.password))
             Spacer(Modifier.padding(16.dp))
             BtnLogin{

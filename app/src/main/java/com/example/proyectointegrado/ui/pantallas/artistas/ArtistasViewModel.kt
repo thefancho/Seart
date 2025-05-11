@@ -27,11 +27,13 @@ class ArtistasViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            _estado.value = _estado.value.copy(cargando = true)
             val respuesta = usuarioRepository.getListaArtistas()
             if (respuesta is Respuesta.Exito) {
-                _estado.value = _estado.value.copy(artistas = respuesta.dato ?: emptyList())
+                _estado.value = _estado.value.copy(artistas = respuesta.dato ?: emptyList(), cargando = false)
             } else {
                 Log.e("ArtistasViewModel", "Error al obtener artistas")
+                _estado.value.copy(cargando = false)
             }
         }
     }

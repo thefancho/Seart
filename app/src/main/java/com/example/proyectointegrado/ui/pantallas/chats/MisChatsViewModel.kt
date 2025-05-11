@@ -28,6 +28,7 @@ class MisChatsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            _estado.value = _estado.value.copy(cargando = true)
             val userId = userPreferences.getUserId() ?: return@launch
             val respuesta = chatrepository.getUserChats(userId)
 
@@ -36,11 +37,15 @@ class MisChatsViewModel @Inject constructor(
                     val nombresParticipantes = chat.participantes.mapNotNull { id ->
                         val nombreRespuesta = usuarioRepository.getUserNameById(id)
                         if (nombreRespuesta is Respuesta.Exito) nombreRespuesta.dato else null
+
                     }
                     chat.copy(participantes = nombresParticipantes) // ✅ Reemplaza los IDs con nombres
                 } ?: emptyList()
 
-                _estado.value = _estado.value.copy(misChats = chatsConNombres)
+                _estado.value = _estado.value.copy(misChats = chatsConNombres,cargando = false)
+            }else{
+                //error
+                _estado.value = _estado.value.copy(cargando = false)
             }
         }
     }
