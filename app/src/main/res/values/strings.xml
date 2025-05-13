@@ -11,12 +11,17 @@
 
 
     //Errores
+    <string name="error_nulo">nulo</string>
     <string name="error_vacio">Rellene todos los campos</string>
     <string name="error_email_invalido">Email no valido</string>
     <string name="error_password_invalida">Mínimo 7 caracteres</string>
     <string name="error_password_no_coincide">la contraseñas deben ser la misma</string>
     <string name="error_Registro">Ocurrio un error al registrarse, porfavor intentelo mas tarde</string>
     <string name="error_Login">Ocurrio un error al Loguearse, porfavor intentelo de nuevo</string>
+    <string name="error_precio_vacio">rellene los precios</string>
+    <string name="error_precio_no_numerico">los precios ha de ser numericos</string>
+    <string name="error_precio_invalido">precio invalido</string>
+    <string name="error_tags_insuficientes">añada al menos tres tags</string>
     <string name="error_correcto">Enhorabuena registro realizado</string>
 
 
@@ -25,7 +30,8 @@
     <string name="p_registro">Registrar usuario</string>
     <string name="t_sin_cuenta">¿No tiene cuenta?</string>
     <string name="t_registrar"> Registrarme</string>
-    <string name="ph_nombre">Nombre</string>
+    <string name="ph_nombre">Nombre completo</string>
+    <string name="ph_usuario">Usuario</string>
     <string name="ph_email">Email</string>
     <string name="ph_password">Contraseña</string>
     <string name="ph_check_password">Confirmar Contraseña</string>
@@ -38,4 +44,5 @@
     <string name="menu_opciones">opciones menu\n</string>
     <string name="mi_perfil">mi perfil</string>
     <string name="cerrar_sesion">cerrar sesion</string>
+
 </resources>

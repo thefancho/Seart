@@ -1,14 +1,20 @@
 package com.example.proyectointegrado.ui.pantallas.registro
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -16,7 +22,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarDefaults
@@ -24,13 +33,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,7 +53,9 @@ import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.Titulo
 import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
 import com.example.proyectointegrado.ui.theme.Purple40
+import com.example.proyectointegrado.ui.theme.Purple80
 import com.example.proyectointegrado.ui.theme.PurpleGrey40
+import com.example.proyectointegrado.ui.theme.PurpleGrey80
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,10 +89,24 @@ fun PantallaRegistro(
                 }
             )
         },
-    ) {
-        Spacer(Modifier.padding(it))
-        CuerpoRegistro(navegarMain)
-        Spacer(Modifier.padding(it))
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues) // Importante para evitar que el Toolbar tape contenido
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                item {
+                    CuerpoRegistro(navegarMain)
+                }
+            }
+        }
     }
 }
 
@@ -90,10 +118,14 @@ fun CuerpoRegistro(
     viewModel: RegistroViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsState()
+    val usuario = remember { mutableStateOf("") }
     val nombre = remember { mutableStateOf("") }
     val email = remember { mutableStateOf("") }
     val password = remember { mutableStateOf("") }
     val checkPassword = remember { mutableStateOf("") }
+    val precioMin= remember { mutableStateOf("") }
+    val precioMax = remember { mutableStateOf("") }
+    val tags = remember { mutableStateListOf<String>() }
     val corutina = rememberCoroutineScope()
 
 
@@ -102,12 +134,14 @@ fun CuerpoRegistro(
     }else{
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(10.dp),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally)
-        {
-            Titulo(stringResource(R.string.T_registro),null)
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Titulo(stringResource(R.string.T_registro), null)
+            Spacer(Modifier.padding(16.dp))
+            CampoUsuario(usuario)
             Spacer(Modifier.padding(16.dp))
             CampoNombre(nombre)
             Spacer(Modifier.padding(16.dp))
@@ -117,12 +151,51 @@ fun CuerpoRegistro(
             Spacer(Modifier.padding(16.dp))
             CampoCheckPassword(checkPassword)
             Spacer(Modifier.padding(16.dp))
-            BtnRegistrar {
-                corutina.launch {
-                    viewModel.btnRegistrarOnClick(nombre.value,email.value.trim(),password.value,checkPassword.value)}
+            SwArtista(estado.esArtista) { viewModel.SwArtistaOnClick() }
+            Spacer(Modifier.padding(16.dp))
+            if (estado.esArtista) {
+                CampoRangoPrecios(precioMin,precioMax)
+                Spacer(Modifier.padding(16.dp))
+                CampoTags(
+                    tags = tags,
+                    onTagAdded = { tag -> tags.add(tag) },
+                    onTagRemoved = { tag -> tags.remove(tag) }
+                )
+                Spacer(Modifier.padding(16.dp))
+                BtnRegistrar {
+                    corutina.launch {
+                        viewModel.btnRegistrarOnClick(
+                            usuario.value,
+                            nombre.value,
+                            email.value.trim(),
+                            password.value,
+                            checkPassword.value,
+                            precioMin.value,
+                            precioMax.value,
+                            tags
+                        )
+                    }
+                }
+            }else{
+                BtnRegistrar{
+                    corutina.launch {
+                        viewModel.btnRegistrarOnClick(
+                            usuario.value,
+                            nombre.value,
+                            email.value.trim(),
+                            password.value,
+                            checkPassword.value,
+                            null,
+                            null,
+                            null
+                        )
+                    }
+                }
             }
 
         }
+
+
     }
     if(estado.errorMessage!=null){
         if(estado.errorMessage!= R.string.error_correcto){
@@ -135,6 +208,16 @@ fun CuerpoRegistro(
 }
 
 
+
+@Composable
+fun CampoUsuario(usuario: MutableState<String>) {
+    TextField(
+        value = usuario.value, onValueChange = {usuario.value=it},
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(text = stringResource(R.string.ph_usuario)) },
+        singleLine = true
+    )
+}
 
 @Composable
 fun CampoNombre(nombre: MutableState<String>) {
@@ -186,10 +269,115 @@ fun BtnRegistrar(btnRegistrarOnClick: () -> Unit) {
         colors = ButtonDefaults.buttonColors(containerColor= Purple40),
     ) { Text(
         text = stringResource(R.string.btn_Registrar),
-        color = PurpleGrey40
+        color = PurpleGrey80
     )
     }
 }
+
+@Composable
+fun SwArtista(
+    esArtista: Boolean,
+    onCheckedChange: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "¿Eres Artista?",
+            color = PurpleGrey40
+        )
+        Spacer(Modifier.padding(16.dp))
+        Switch(
+            checked = esArtista,
+            onCheckedChange = { onCheckedChange() },
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = Purple80
+            ),
+            thumbContent = {
+                if (esArtista) {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = "Activado",
+                        tint = PurpleGrey40// Color del check
+                    )
+                }
+            }
+        )
+
+    }
+}
+
+@Composable
+fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<String>) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        TextField(
+            value = precioMin.value,
+            onValueChange = { precioMin.value = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(text = "Precio mínimo") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        Spacer(modifier = Modifier.padding(8.dp))
+        TextField(
+            value = precioMax.value,
+            onValueChange = { precioMax.value = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(text = "Precio máximo") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+    }
+}
+
+@Composable
+fun CampoTags(tags: List<String>, onTagAdded: (String) -> Unit, onTagRemoved: (String) -> Unit) {
+    val nuevoTag = remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = nuevoTag.value,
+            onValueChange = { nuevoTag.value = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(text = "Añada al menos tres etiquetas") },
+            singleLine = true
+        )
+        Button(
+            onClick = {
+                if (nuevoTag.value.isNotBlank()) {
+                    onTagAdded(nuevoTag.value)
+                    nuevoTag.value = ""
+                }
+            },
+            modifier = Modifier.padding(top = 8.dp)
+        ) {
+            Text("Agregar")
+        }
+
+        Spacer(modifier = Modifier.padding(8.dp))
+
+        Column {
+            tags.forEach { tag ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = tag, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { onTagRemoved(tag) }) {
+                        Icon(Icons.Default.Close, contentDescription = "Eliminar etiqueta")
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
 
 @Preview
 @Composable

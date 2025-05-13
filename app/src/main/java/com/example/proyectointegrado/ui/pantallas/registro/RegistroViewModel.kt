@@ -30,13 +30,19 @@ class RegistroViewModel@Inject constructor(
     val estado: StateFlow<RegistroEstado> =_estado.asStateFlow()
 
     fun btnRegistrarOnClick(
+        usuario: String,
         nombre: String,
         email: String,
         password: String,
-        checkPassword: String
+        checkPassword: String,
+        precioMin: String?,
+        precioMax: String?,
+        tags: List<String>?
     ) {
+        val esArtista = _estado.value.esArtista // Tomamos el valor directamente del estado
+
         val errorMessage = when {
-            nombre.isBlank() || email.isBlank() || password.isBlank() || checkPassword.isBlank() -> {
+            usuario.isBlank() || nombre.isBlank() || email.isBlank() || password.isBlank() || checkPassword.isBlank() -> {
                 R.string.error_vacio
             }
             !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> {
@@ -48,16 +54,24 @@ class RegistroViewModel@Inject constructor(
             password.length <= 6 -> {
                 R.string.error_password_invalida
             }
+            esArtista -> {
+                when {
+                    precioMin?.isBlank() == true || precioMax?.isBlank() == true -> R.string.error_precio_vacio
+                    precioMin?.toFloatOrNull() == null || precioMax?.toFloatOrNull() == null -> R.string.error_precio_no_numerico
+                    precioMin.toFloat() >= precioMax.toFloat() -> R.string.error_precio_invalido
+                    tags.isNullOrEmpty() || tags.size < 3 -> R.string.error_tags_insuficientes
+                    else -> null
+                }
+            }
             else -> null
         }
 
         _estado.value = estado.value.copy(errorMessage = errorMessage)
 
-        if (estado.value.errorMessage == null) {
+        if (_estado.value.errorMessage == null) {
             _estado.value = estado.value.copy(cargandoRegistro = true)
 
             viewModelScope.launch {
-                // Verifica si el usuario ya existe en Firestore
                 when (val userExists = usuarioRepository.isUserExists(email)) {
                     is Respuesta.Exito -> {
                         if (userExists.dato == true) {
@@ -67,11 +81,17 @@ class RegistroViewModel@Inject constructor(
                                 .addOnCompleteListener { task ->
                                     if (task.isSuccessful) {
                                         val userId = task.result.user?.uid ?: return@addOnCompleteListener
+
                                         val nuevoUsuario = Usuario(
                                             id = userId,
                                             nombre = nombre,
-                                            email = email,
-                                            contraseña = password
+                                            nombreUsuario= usuario,
+                                            correo = email,
+                                            contraseña = password,
+                                            esArtista = esArtista,
+                                            precioMin = if (esArtista && !precioMin.isNullOrBlank()) precioMin.toFloat() else null,
+                                            precioMax = if (esArtista && !precioMax.isNullOrBlank()) precioMax.toFloat() else null,
+                                            tags = if (esArtista && !tags.isNullOrEmpty()) tags else null
                                         )
 
                                         viewModelScope.launch {
@@ -100,11 +120,15 @@ class RegistroViewModel@Inject constructor(
                     is Respuesta.Fracaso -> {
                         _estado.value = estado.value.copy(errorMessage = R.string.error_verificar_usuario)
                     }
-
                     Respuesta.Cargando -> TODO()
                 }
             }
         }
+    }
+
+
+    fun SwArtistaOnClick(){
+        _estado.value = _estado.value.copy(esArtista = !_estado.value.esArtista)
     }
     fun navegar(navegarMain: () -> Unit){
         navegarMain()
