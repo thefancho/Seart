@@ -39,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +49,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.Titulo
+import com.example.proyectointegrado.ui.theme.ErrorColor
 import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
 import com.example.proyectointegrado.ui.theme.Purple40
 import com.example.proyectointegrado.ui.theme.Purple80
@@ -93,7 +92,7 @@ fun PantallaRegistro(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues) // Importante para evitar que el Toolbar tape contenido
+                .padding(paddingValues)
         ) {
             LazyColumn(
                 modifier = Modifier
@@ -141,25 +140,27 @@ fun CuerpoRegistro(
         ) {
             Titulo(stringResource(R.string.T_registro), null)
             Spacer(Modifier.padding(16.dp))
-            CampoUsuario(usuario)
+            CampoUsuario(usuario,estado.intentoRegistro,estado.errorMessage)
             Spacer(Modifier.padding(16.dp))
-            CampoNombre(nombre)
+            CampoNombre(nombre,estado.intentoRegistro)
             Spacer(Modifier.padding(16.dp))
-            CampoEmail(email)
+            CampoEmail(email,estado.intentoRegistro,estado.errorMessage)
             Spacer(Modifier.padding(16.dp))
-            CampoPassword(password)
+            CampoPassword(password,estado.intentoRegistro,estado.errorMessage)
             Spacer(Modifier.padding(16.dp))
-            CampoCheckPassword(checkPassword)
+            CampoCheckPassword(checkPassword,estado.intentoRegistro,estado.errorMessage)
             Spacer(Modifier.padding(16.dp))
             SwArtista(estado.esArtista) { viewModel.SwArtistaOnClick() }
             Spacer(Modifier.padding(16.dp))
             if (estado.esArtista) {
-                CampoRangoPrecios(precioMin,precioMax)
+                CampoRangoPrecios(precioMin,precioMax,estado.intentoRegistro,estado.errorMessage)
                 Spacer(Modifier.padding(16.dp))
                 CampoTags(
-                    tags = tags,
-                    onTagAdded = { tag -> tags.add(tag) },
-                    onTagRemoved = { tag -> tags.remove(tag) }
+                    tags,
+                    { tag -> tags.add(tag) },
+                    { tag -> tags.remove(tag) },
+                    estado.intentoRegistro,
+                    estado.errorMessage
                 )
                 Spacer(Modifier.padding(16.dp))
                 BtnRegistrar {
@@ -192,16 +193,10 @@ fun CuerpoRegistro(
                     }
                 }
             }
-
         }
-
-
     }
     if(estado.errorMessage!=null){
-        if(estado.errorMessage!= R.string.error_correcto){
-            //todo ErrorDialogo(modifier = Modifier, estado.errorMessage!!
-            //){viewModel.hideErrorDialog()}
-        }else {
+        if(estado.errorMessage== R.string.error_correcto){
             viewModel.navegar(navegarMain)
         }
     }
@@ -210,53 +205,145 @@ fun CuerpoRegistro(
 
 
 @Composable
-fun CampoUsuario(usuario: MutableState<String>) {
+fun CampoUsuario(usuario: MutableState<String>,intentosRegistro: Int, errorMessage: Int?) {
     TextField(
         value = usuario.value, onValueChange = {usuario.value=it},
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(text = stringResource(R.string.ph_usuario)) },
         singleLine = true
     )
+    if(intentosRegistro>0){
+        if(usuario.value.isEmpty()){
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.error_vacio),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }else if(errorMessage==R.string.error_usuario_ocupado) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(errorMessage),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }
+
+    }
 }
 
 @Composable
-fun CampoNombre(nombre: MutableState<String>) {
+fun CampoNombre(nombre: MutableState<String>,intentosRegistro: Int) {
     TextField(
         value = nombre.value, onValueChange = {nombre.value=it},
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(text = stringResource(R.string.ph_nombre)) },
         singleLine = true
     )
+    if(intentosRegistro>0) {
+        if (nombre.value.isEmpty()) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.error_vacio),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }
+    }
+
 }
 
 @Composable
-fun CampoEmail(email: MutableState<String>) {
+fun CampoEmail(email: MutableState<String>,intentosRegistro: Int, errorMessage: Int?) {
     TextField(
         value = email.value, onValueChange = {email.value=it},
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(text = stringResource(R.string.ph_email)) },
         singleLine = true
     )
+    if(intentosRegistro>0){
+        if(email.value.isEmpty()){
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.error_vacio),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }else if(errorMessage==R.string.error_usuario_ya_existe) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(errorMessage),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }
+
+    }
 }
 
 @Composable
-fun CampoPassword(password: MutableState<String>) {
+fun CampoPassword(password: MutableState<String>,intentosRegistro: Int, errorMessage: Int?) {
     TextField(
         value = password.value, onValueChange = {password.value=it},
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(text = stringResource(R.string.ph_password)) },
         singleLine = true
     )
+    if(intentosRegistro>0){
+        if(password.value.isEmpty()){
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.error_vacio),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }else if(errorMessage==R.string.error_password_invalida) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(errorMessage),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }
+
+    }
 }
 
 @Composable
-fun CampoCheckPassword(checkPassword: MutableState<String>) {
+fun CampoCheckPassword(checkPassword: MutableState<String>,intentosRegistro: Int, errorMessage: Int?) {
     TextField(
         value = checkPassword.value, onValueChange = {checkPassword.value=it},
         modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(text = stringResource(R.string.ph_check_password)) },
         singleLine = true
     )
+    if(intentosRegistro>0){
+        if(checkPassword.value.isEmpty()){
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(R.string.error_vacio),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }else if(errorMessage==R.string.error_password_no_coincide) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = stringResource(errorMessage),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ErrorColor
+                )
+            }
+        }
+
+    }
 }
 
 @Composable
@@ -275,10 +362,7 @@ fun BtnRegistrar(btnRegistrarOnClick: () -> Unit) {
 }
 
 @Composable
-fun SwArtista(
-    esArtista: Boolean,
-    onCheckedChange: () -> Unit
-) {
+fun SwArtista(esArtista: Boolean,onCheckedChange: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -312,7 +396,7 @@ fun SwArtista(
 }
 
 @Composable
-fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<String>) {
+fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<String>,intentosRegistro: Int, errorMessage: Int?) {
     Column(modifier = Modifier.fillMaxWidth()) {
         TextField(
             value = precioMin.value,
@@ -322,6 +406,33 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
+        if(intentosRegistro>0){
+            if(precioMin.value.isEmpty()){
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.error_vacio),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }else if(errorMessage==R.string.error_precio_no_numerico) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(errorMessage),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }else if(errorMessage==R.string.error_precio_invalido) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(errorMessage),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }
+        }
         Spacer(modifier = Modifier.padding(8.dp))
         TextField(
             value = precioMax.value,
@@ -331,11 +442,38 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
+        if(intentosRegistro>0){
+            if(precioMin.value.isEmpty()){
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.error_vacio),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }else if(errorMessage==R.string.error_precio_no_numerico) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(errorMessage),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }else if(errorMessage==R.string.error_precio_invalido) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(errorMessage),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
-fun CampoTags(tags: List<String>, onTagAdded: (String) -> Unit, onTagRemoved: (String) -> Unit) {
+fun CampoTags(tags: List<String>, onTagAdded: (String) -> Unit, onTagRemoved: (String) -> Unit, intentosRegistro: Int, errorMessage: Int?) {
     val nuevoTag = remember { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -346,6 +484,18 @@ fun CampoTags(tags: List<String>, onTagAdded: (String) -> Unit, onTagRemoved: (S
             label = { Text(text = "Añada al menos tres etiquetas") },
             singleLine = true
         )
+        if(intentosRegistro>0){
+            if(errorMessage==R.string.error_tags_insuficientes) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(errorMessage),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ErrorColor
+                    )
+                }
+            }
+
+        }
         Button(
             onClick = {
                 if (nuevoTag.value.isNotBlank()) {
@@ -373,16 +523,5 @@ fun CampoTags(tags: List<String>, onTagAdded: (String) -> Unit, onTagRemoved: (S
                 }
             }
         }
-    }
-}
-
-
-
-
-@Preview
-@Composable
-fun RegistroPreview() {
-    ProyectoIntegradoTheme() {
-        PantallaRegistro({},{})
     }
 }

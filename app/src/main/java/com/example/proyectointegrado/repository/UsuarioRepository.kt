@@ -9,7 +9,9 @@ interface UsuarioRepository {
 
     suspend fun saveUserToFirestore(usuario: Usuario): Respuesta<Unit>
 
-    suspend fun isUserExists(email: String): Respuesta<Boolean>
+    suspend fun isUserExistsEmail(email: String): Respuesta<Boolean>
+
+    suspend fun isUserExistsUser(User: String): Respuesta<Boolean>
 
     suspend fun getUserIdByEmail(email: String): Respuesta<String?>
 

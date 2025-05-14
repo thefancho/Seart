@@ -37,6 +37,7 @@
     <string name="ph_check_password">Confirmar Contraseña</string>
     <string name="btn_login">Iniciar Sesión</string>
     <string name="btn_Registrar">Registrarme ahora</string>
+    <string name="error_usuario_ocupado">Error, Usuario ya en uso</string>
     <string name="error_usuario_ya_existe">Error, correo ya registrado</string>
     <string name="error_guardar_usuario">Error, al guardar usuario</string>
     <string name="error_verificar_usuario">Error, al verificar al usuario</string>

@@ -22,10 +22,22 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-    override suspend fun isUserExists(email: String): Respuesta<Boolean> {
+    override suspend fun isUserExistsEmail(email: String): Respuesta<Boolean> {
         return try {
             val querySnapshot = db.collection("usuarios")
                 .whereEqualTo("Email", email)
+                .get()
+                .await()
+
+            Respuesta.Exito(querySnapshot.documents.isNotEmpty())
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
+    override suspend fun isUserExistsUser(User: String): Respuesta<Boolean> {
+        return try {
+            val querySnapshot = db.collection("usuarios")
+                .whereEqualTo("nombreUsuario", User)
                 .get()
                 .await()
 

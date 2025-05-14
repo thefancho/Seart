@@ -40,6 +40,7 @@ class RegistroViewModel@Inject constructor(
         tags: List<String>?
     ) {
         val esArtista = _estado.value.esArtista // Tomamos el valor directamente del estado
+        _estado.value = estado.value.copy(intentoRegistro = estado.value.intentoRegistro+1)
 
         val errorMessage = when {
             usuario.isBlank() || nombre.isBlank() || email.isBlank() || password.isBlank() || checkPassword.isBlank() -> {
@@ -72,72 +73,80 @@ class RegistroViewModel@Inject constructor(
             _estado.value = estado.value.copy(cargandoRegistro = true)
 
             viewModelScope.launch {
-                when (val userExists = usuarioRepository.isUserExists(email)) {
-                    is Respuesta.Exito -> {
-                        if (userExists.dato == true) {
-                            _estado.value = estado.value.copy(errorMessage = R.string.error_usuario_ya_existe)
-                        } else {
-                            auth.createUserWithEmailAndPassword(email, password)
-                                .addOnCompleteListener { task ->
-                                    if (task.isSuccessful) {
-                                        val userId = task.result.user?.uid ?: return@addOnCompleteListener
+                val ocupado = usuarioOcupado(usuario)
 
-                                        val nuevoUsuario = Usuario(
-                                            id = userId,
-                                            nombre = nombre,
-                                            nombreUsuario= usuario,
-                                            correo = email,
-                                            contraseña = password,
-                                            esArtista = esArtista,
-                                            precioMin = if (esArtista && !precioMin.isNullOrBlank()) precioMin.toFloat() else null,
-                                            precioMax = if (esArtista && !precioMax.isNullOrBlank()) precioMax.toFloat() else null,
-                                            tags = if (esArtista && !tags.isNullOrEmpty()) tags else null
-                                        )
+                if (ocupado) {
+                    _estado.value = estado.value.copy(errorMessage = R.string.error_usuario_ocupado)
+                } else {
+                    // Proceder con el registro si el usuario no está ocupado
+                    when (val userExists = usuarioRepository.isUserExistsEmail(email)) {
+                        is Respuesta.Exito -> {
+                            if (userExists.dato == true) {
+                                _estado.value = estado.value.copy(errorMessage = R.string.error_usuario_ya_existe)
+                            } else {
+                                auth.createUserWithEmailAndPassword(email, password)
+                                    .addOnCompleteListener { task ->
+                                        if (task.isSuccessful) {
+                                            val userId = task.result.user?.uid ?: return@addOnCompleteListener
 
-                                        viewModelScope.launch {
-                                            val resultado = usuarioRepository.saveUserToFirestore(nuevoUsuario)
-                                            when (resultado) {
-                                                is Respuesta.Exito -> {
-                                                    userPreferences.saveUserId(userId)
-                                                    Log.i("Nacho", "Usuario guardado correctamente")
-                                                    _estado.value = estado.value.copy(errorMessage = R.string.error_correcto)
+                                            val nuevoUsuario = Usuario(
+                                                id = userId,
+                                                nombre = nombre,
+                                                nombreUsuario= usuario,
+                                                correo = email,
+                                                contraseña = password,
+                                                esArtista = esArtista,
+                                                precioMin = if (esArtista && !precioMin.isNullOrBlank()) precioMin.toFloat() else null,
+                                                precioMax = if (esArtista && !precioMax.isNullOrBlank()) precioMax.toFloat() else null,
+                                                tags = if (esArtista && !tags.isNullOrEmpty()) tags else null
+                                            )
+
+                                            viewModelScope.launch {
+                                                val resultado = usuarioRepository.saveUserToFirestore(nuevoUsuario)
+                                                when (resultado) {
+                                                    is Respuesta.Exito -> {
+                                                        userPreferences.saveUserId(userId)
+                                                        Log.i("Nacho", "Usuario guardado correctamente")
+                                                        _estado.value = estado.value.copy(errorMessage = R.string.error_correcto)
+                                                    }
+                                                    is Respuesta.Fracaso -> {
+                                                        Log.i("Nacho", "Error al guardar usuario: ${resultado.e}")
+                                                        _estado.value = estado.value.copy(errorMessage = R.string.error_guardar_usuario)
+                                                    }
+                                                    Respuesta.Cargando -> { /* todo */ }
                                                 }
-                                                is Respuesta.Fracaso -> {
-                                                    Log.i("Nacho", "Error al guardar usuario: ${resultado.e}")
-                                                    _estado.value = estado.value.copy(errorMessage = R.string.error_guardar_usuario)
-                                                }
-                                                Respuesta.Cargando -> { /* todo */ }
                                             }
+                                        } else {
+                                            _estado.value = estado.value.copy(errorMessage = R.string.error_Registro)
+                                            Log.i("Nacho", "Error al registrarse")
                                         }
-                                    } else {
-                                        _estado.value = estado.value.copy(errorMessage = R.string.error_Registro)
-                                        Log.i("Nacho", "Error al registrarse")
+                                        _estado.value = estado.value.copy(cargandoRegistro = false)
                                     }
-                                    _estado.value = estado.value.copy(cargandoRegistro = false)
-                                }
+                            }
                         }
+                        is Respuesta.Fracaso -> {
+                            _estado.value = estado.value.copy(errorMessage = R.string.error_verificar_usuario)
+                        }
+                        Respuesta.Cargando -> TODO()
                     }
-                    is Respuesta.Fracaso -> {
-                        _estado.value = estado.value.copy(errorMessage = R.string.error_verificar_usuario)
-                    }
-                    Respuesta.Cargando -> TODO()
                 }
             }
         }
     }
 
+    private suspend fun usuarioOcupado(user:String): Boolean {
+        return when (usuarioRepository.isUserExistsUser(user)) {
+            Respuesta.Cargando -> TODO()
+            is Respuesta.Exito -> true
+            is Respuesta.Fracaso -> false
+        }
+    }
 
     fun SwArtistaOnClick(){
         _estado.value = _estado.value.copy(esArtista = !_estado.value.esArtista)
     }
     fun navegar(navegarMain: () -> Unit){
         navegarMain()
-        _estado.value = estado.value.copy(errorMessage = null)
-    }
-
-    fun hideErrorDialog() {
-        _estado.value = estado.value.copy(
-            errorMessage = null
-        )
+        _estado.value = estado.value.copy(errorMessage = null, intentoRegistro = 0)
     }
 }
