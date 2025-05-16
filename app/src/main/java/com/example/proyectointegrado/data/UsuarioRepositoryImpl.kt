@@ -92,7 +92,7 @@ class UsuarioRepositoryImpl @Inject constructor(
     override suspend fun getListaArtistas(): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
-                //todo .whereEqualTo("tipo", "artista") // Filtra solo artistas
+                .whereEqualTo("esArtista", true)
                 .get()
                 .await()
 

@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.componentes.Carga
+import com.example.proyectointegrado.ui.componentes.RegistroDialogo
 import com.example.proyectointegrado.ui.componentes.Titulo
 import com.example.proyectointegrado.ui.theme.ErrorColor
 import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
@@ -61,7 +62,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PantallaRegistro(
     navegarMain: () -> Unit,
-    navegarLogin: () -> Unit
+    navegarLogin: () -> Unit,
+    navegarPerfil:() -> Unit,
 ){
     Scaffold(
         topBar = {
@@ -102,7 +104,7 @@ fun PantallaRegistro(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
-                    CuerpoRegistro(navegarMain)
+                    CuerpoRegistro(navegarMain,navegarPerfil)
                 }
             }
         }
@@ -114,6 +116,7 @@ fun PantallaRegistro(
 @Composable
 fun CuerpoRegistro(
     navegarMain: () -> Unit,
+    navegarPerfil: () -> Unit,
     viewModel: RegistroViewModel = hiltViewModel()
 ) {
     val estado by viewModel.estado.collectAsState()
@@ -197,7 +200,10 @@ fun CuerpoRegistro(
     }
     if(estado.errorMessage!=null){
         if(estado.errorMessage== R.string.error_correcto){
-            viewModel.navegar(navegarMain)
+            RegistroDialogo(
+                onDismiss = null,
+                onAccept = { viewModel.navegarPerfil(navegarPerfil) },
+            ) {viewModel.navegarMain(navegarMain)}
         }
     }
 }

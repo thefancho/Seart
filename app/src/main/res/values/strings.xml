@@ -45,5 +45,9 @@
     <string name="menu_opciones">opciones menu\n</string>
     <string name="mi_perfil">mi perfil</string>
     <string name="cerrar_sesion">cerrar sesion</string>
+    <string name="text_dialog">¿Quiere actualizar su perfil ahora?</string>
+
+    //perfil
+    <string name="p_perfil">Perfil</string>
 
 </resources>

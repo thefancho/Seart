@@ -12,6 +12,7 @@ import com.example.proyectointegrado.ui.pantallas.chats.PantallaChat
 import com.example.proyectointegrado.ui.pantallas.chats.PantallaMisChats
 import com.example.proyectointegrado.ui.pantallas.inicio.PantallaMain
 import com.example.proyectointegrado.ui.pantallas.login.PantallaLogin
+import com.example.proyectointegrado.ui.pantallas.perfil.PantallaPerfil
 import com.example.proyectointegrado.ui.pantallas.registro.PantallaRegistro
 import com.example.proyectointegrado.ui.pantallas.solicitudes.PantallaSolicitudes
 
@@ -32,6 +33,7 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
             PantallaRegistro(
                 navegarMain = {navHostController.navigate(route = PantallasApp.PantallaMain.ruta)},
                 navegarLogin = {navHostController.navigate(route = PantallasApp.PantallaLogin.ruta)},
+                navegarPerfil = {navHostController.navigate(route = PantallasApp.PantallaPerfil.ruta)}
             )
         }
 
@@ -79,6 +81,10 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
                 chatId,
                 navegarMisChats = { navHostController.navigate(PantallasApp.PantallaMisChats.ruta) }
             )
+        }
+
+        composable(route = PantallasApp.PantallaPerfil.ruta ) {
+            PantallaPerfil()
         }
 
 

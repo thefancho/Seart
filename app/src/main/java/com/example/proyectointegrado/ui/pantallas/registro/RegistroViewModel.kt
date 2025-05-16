@@ -134,19 +134,23 @@ class RegistroViewModel@Inject constructor(
         }
     }
 
-    private suspend fun usuarioOcupado(user:String): Boolean {
-        return when (usuarioRepository.isUserExistsUser(user)) {
-            Respuesta.Cargando -> TODO()
-            is Respuesta.Exito -> true
+    private suspend fun usuarioOcupado(user: String): Boolean {
+        return when (val respuesta = usuarioRepository.isUserExistsUser(user)) {
+            is Respuesta.Exito -> respuesta.dato ?: false
             is Respuesta.Fracaso -> false
+            Respuesta.Cargando -> false
         }
     }
 
     fun SwArtistaOnClick(){
         _estado.value = _estado.value.copy(esArtista = !_estado.value.esArtista)
     }
-    fun navegar(navegarMain: () -> Unit){
+    fun navegarMain(navegarMain: () -> Unit){
         navegarMain()
+        _estado.value = estado.value.copy(errorMessage = null, intentoRegistro = 0)
+    }
+    fun navegarPerfil(navegarPerfil: () -> Unit){
+        navegarPerfil()
         _estado.value = estado.value.copy(errorMessage = null, intentoRegistro = 0)
     }
 }
