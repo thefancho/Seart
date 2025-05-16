@@ -26,10 +26,11 @@ fun PantallaMain(
     navegarLogin: () -> Unit,
     navegarInicio: () -> Unit,
     navegarSolicitudes: () -> Unit,
-    navegarArtistas: () -> Unit
+    navegarArtistas: () -> Unit,
+    navegarPerfil: (String) -> Unit
 ) {
     Scaffold(
-        topBar = { TopBar({},false,{},navegarLogin,stringResource(R.string.T_inicio)) },
+        topBar = { TopBar({},false,navegarPerfil,navegarLogin,stringResource(R.string.T_inicio)) },
         bottomBar = { NavBar(navegarInicio,navegarSolicitudes,navegarArtistas,1)}
     ) {
         Spacer(Modifier.padding(it))
@@ -54,7 +55,7 @@ fun CuerpoMain(){
 @Composable
 fun PantallaMainPreview() {
     ProyectoIntegradoTheme {
-        PantallaMain({},{},{},{})
+        PantallaMain({},{},{},{},{})
     }
 }
 

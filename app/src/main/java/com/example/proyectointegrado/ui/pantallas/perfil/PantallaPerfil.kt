@@ -1,12 +1,25 @@
 package com.example.proyectointegrado.ui.pantallas.perfil
 
 import android.widget.Space
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -16,24 +29,39 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil3.compose.AsyncImage
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.navegacion.PantallasApp
 import com.example.proyectointegrado.ui.componentes.Titulo
+import com.example.proyectointegrado.ui.pantallas.chats.ChatViewModel
 import com.example.proyectointegrado.ui.pantallas.registro.CuerpoRegistro
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaPerfil(
+    perfilId: String,
+) {
+    val viewModel: PerfilViewModel = hiltViewModel()
+    val estado by viewModel.estado.collectAsState()
+    LaunchedEffect(perfilId) {
+        viewModel.cargarPerfil(perfilId)
 
-){
+    }
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -53,15 +81,88 @@ fun PantallaPerfil(
                     IconButton(onClick = {}) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Atras"
+                            contentDescription = "Atrás"
                         )
                     }
                 }
             )
         },
-    ) { paddingvalues ->
-        Spacer(Modifier.padding(paddingvalues))
-        Titulo(stringResource(R.string.p_perfil),null)
-        Spacer(Modifier.padding(paddingvalues))
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            PerfilHeader(
+                fotoPerfil = "url_imagen_por_defecto",
+                nombreUsuario = estado.usuario?.nombreUsuario ?: "Usuario desconocido",
+                onEditClick = { /* Acción de edición */ }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            GaleriaImagenes(imagenes = emptyList()) // Lista de imágenes vacía por defecto
+            Spacer(modifier = Modifier.height(16.dp))
+            DatosExtras(datos = mapOf("Biografía" to "Aquí irá tu biografía"))
+        }
+    }
+}
+
+@Composable
+fun PerfilHeader(fotoPerfil: String, nombreUsuario: String, onEditClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AsyncImage(
+            model = fotoPerfil,
+            contentDescription = "Foto de perfil",
+            modifier = Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(
+                text = nombreUsuario,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            TextButton(onClick = onEditClick) {
+                Text(text = "Editar perfil")
+            }
+        }
+    }
+}
+
+@Composable
+fun GaleriaImagenes(imagenes: List<String>) {
+    LazyRow(
+        modifier = Modifier.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(imagenes) { imagenUrl ->
+            AsyncImage(
+                model = imagenUrl,
+                contentDescription = "Imagen de galería",
+                modifier = Modifier
+                    .size(100.dp)
+                    .clip(RoundedCornerShape(8.dp))
+            )
+        }
+    }
+}
+
+@Composable
+fun DatosExtras(datos: Map<String, String>) {
+    Column(modifier = Modifier.padding(16.dp)) {
+        datos.forEach { (titulo, contenido) ->
+            Text(text = titulo, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
+            Text(text = contenido, style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(8.dp))
+        }
     }
 }

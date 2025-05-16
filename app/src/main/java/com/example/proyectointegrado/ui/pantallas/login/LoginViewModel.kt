@@ -30,8 +30,6 @@ class LoginViewModel @Inject constructor(
     private val _estado = MutableStateFlow(LoginEstado())
     val estado: StateFlow<LoginEstado> =_estado.asStateFlow()
 
-
-
     fun alModificarLogin(email: String, password: String) {
         _estado.value = estado.value.copy(email = email)
         _estado.value = estado.value.copy(password = password)
@@ -78,13 +76,6 @@ class LoginViewModel @Inject constructor(
             _estado.value = estado.value.copy(intentosLogin = estado.value.intentosLogin + 1)
         }
     }
-
-    fun hideErrorDialog() {
-        _estado.value = estado.value.copy(
-            errorMessage = null
-        )
-    }
-
     fun cambiarVisible(){
         _estado.value=estado.value.copy(passwordVisible = !estado.value.passwordVisible)
     }

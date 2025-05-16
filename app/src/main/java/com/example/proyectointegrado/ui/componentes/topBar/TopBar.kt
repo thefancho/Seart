@@ -32,7 +32,7 @@ import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
 fun TopBar(
     navegarMisChats: () -> Unit,
     canNavigateMisChats: Boolean,
-    navegarPerfil: () -> Unit,
+    navegarPerfil: (String) -> Unit,
     navegarLogin: () -> Unit,
     titulo:String
 ) {
@@ -75,7 +75,7 @@ fun TopBar(
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mi_perfil)) },
-                    onClick = { navegarPerfil() }
+                    onClick = { navegarPerfil(estado.usuarioid) }
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.cerrar_sesion)) },

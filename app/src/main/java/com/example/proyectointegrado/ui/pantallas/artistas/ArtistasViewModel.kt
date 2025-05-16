@@ -49,6 +49,12 @@ class ArtistasViewModel @Inject constructor(
                 Log.e("ArtistasViewModel", "Error al crear o encontrar el chat")
             }
         }
+
+    }
+    fun navegarPerfil(artistaId: String,navegarPerfil: (String) -> Unit){
+
+        navegarPerfil(artistaId)
+
     }
 
 }

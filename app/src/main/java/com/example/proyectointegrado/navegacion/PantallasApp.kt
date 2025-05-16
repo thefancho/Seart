@@ -10,5 +10,7 @@ sealed class PantallasApp(val ruta:String){
     data object PantallaChat : PantallasApp("chat_pantalla/{chatId}") {
         fun crearRuta(chatId: String) = "chat_pantalla/$chatId"
     }
-    data object PantallaPerfil: PantallasApp("perfil_pantalla")
+    data object PantallaPerfil : PantallasApp("perfil_pantalla/{perfilId}") {
+        fun crearRuta(perfilId: String) = "perfil_pantalla/$perfilId"
+    }
 }

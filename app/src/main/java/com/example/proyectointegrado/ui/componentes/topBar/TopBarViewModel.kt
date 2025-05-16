@@ -16,6 +16,10 @@ class TopBarViewModel @Inject constructor(
     private val _estado = MutableStateFlow(TopbarEstado())
     val estado: StateFlow<TopbarEstado> = _estado.asStateFlow()
 
+    init {
+        _estado.value = _estado.value.copy(usuarioid = userPreferences.getUserId() ?:"")
+    }
+
     fun onClickMenu() {
         _estado.value = _estado.value.copy(extendido = !_estado.value.extendido)
     }

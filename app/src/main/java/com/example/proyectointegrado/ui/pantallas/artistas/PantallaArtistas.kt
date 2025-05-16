@@ -37,22 +37,23 @@ fun PantallaArtistas(
     navegarSolicitudes: () -> Unit,
     navegarArtistas: () -> Unit,
     navegarMisChats: () -> Unit,
-    navegarChat: (String) -> Unit
+    navegarChat: (String) -> Unit,
+    navegarPerfil: (String) -> Unit
 ) {
     val viewModel: ArtistasViewModel = hiltViewModel()
 
     Scaffold(
-        topBar = { TopBar(navegarMisChats,true,{},navegarLogin,stringResource(R.string.T_artistas)) },
+        topBar = { TopBar(navegarMisChats,true,navegarPerfil,navegarLogin,stringResource(R.string.T_artistas)) },
         bottomBar = { NavBar(navegarInicio,navegarSolicitudes,navegarArtistas,3) }
     ) {
         Spacer(Modifier.padding(it))
-        CuerpoArtistas(viewModel,navegarChat)
+        CuerpoArtistas(viewModel,navegarChat,navegarPerfil)
         Spacer(Modifier.padding(it))
     }
 }
 
 @Composable
-fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit) {
+fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit,navegarPerfil: (String) -> Unit) {
     val estado by viewModel.estado.collectAsState()
 
     Column(
@@ -63,9 +64,10 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit) 
         if(estado.cargando){
             Carga()
         }else{
-            ListaArtistas(estado.artistas) { artistaId ->
-                viewModel.crearChatConArtista(artistaId, navegarChat)
-            }
+            ListaArtistas(estado.artistas,
+                crearChat = { artistaId -> viewModel.crearChatConArtista(artistaId, navegarChat) },
+                navegarPerfil = { artistaId -> navegarPerfil(artistaId) }
+            )
         }
     }
 }
@@ -73,17 +75,18 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit) 
 @Composable
 fun ListaArtistas(
     artistas: List<Usuario>,
-    crearChat: (String) -> Unit
+    crearChat: (String) -> Unit,
+    navegarPerfil: (String) -> Unit
 ) {
     LazyColumn {
         items(artistas) { artista ->
-            ArtistaItem(artista, crearChat)
+            ArtistaItem(artista, crearChat,navegarPerfil)
         }
     }
 }
 
 @Composable
-fun ArtistaItem(artista: Usuario, crearChat: (String) -> Unit) {
+fun ArtistaItem(artista: Usuario, crearChat: (String) -> Unit,navegarPerfil: (String) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(8.dp)
     ) {
@@ -92,6 +95,13 @@ fun ArtistaItem(artista: Usuario, crearChat: (String) -> Unit) {
             Button(onClick = { crearChat(artista.id) }) {
                 Text(text = "Iniciar chat")
             }
+            Button(onClick = { navegarPerfil(artista.id) }) {
+                Text(text = "visitar perfil")
+            }
         }
     }
+}
+
+
+
 }

@@ -149,8 +149,9 @@ class RegistroViewModel@Inject constructor(
         navegarMain()
         _estado.value = estado.value.copy(errorMessage = null, intentoRegistro = 0)
     }
-    fun navegarPerfil(navegarPerfil: () -> Unit){
-        navegarPerfil()
+    fun navegarPerfil(navegarPerfil: (String) -> Unit){
+        val userId=userPreferences.getUserId()
+        navegarPerfil(userId?:"")
         _estado.value = estado.value.copy(errorMessage = null, intentoRegistro = 0)
     }
 }
