@@ -25,7 +25,7 @@ class UsuarioRepositoryImpl @Inject constructor(
     override suspend fun isUserExistsEmail(email: String): Respuesta<Boolean> {
         return try {
             val querySnapshot = db.collection("usuarios")
-                .whereEqualTo("Email", email)
+                .whereEqualTo("email", email)
                 .get()
                 .await()
 

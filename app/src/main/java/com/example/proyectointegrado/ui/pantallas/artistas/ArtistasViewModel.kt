@@ -51,10 +51,4 @@ class ArtistasViewModel @Inject constructor(
         }
 
     }
-    fun navegarPerfil(artistaId: String,navegarPerfil: (String) -> Unit){
-
-        navegarPerfil(artistaId)
-
-    }
-
 }

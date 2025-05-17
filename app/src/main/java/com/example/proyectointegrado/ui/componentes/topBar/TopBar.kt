@@ -75,7 +75,7 @@ fun TopBar(
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.mi_perfil)) },
-                    onClick = { navegarPerfil(estado.usuarioid) }
+                    onClick = {viewModel.navegarPerfil(navegarPerfil)}
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.cerrar_sesion)) },

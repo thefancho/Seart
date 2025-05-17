@@ -93,7 +93,7 @@ class RegistroViewModel@Inject constructor(
                                                 id = userId,
                                                 nombre = nombre,
                                                 nombreUsuario= usuario,
-                                                correo = email,
+                                                email = email,
                                                 contraseña = password,
                                                 esArtista = esArtista,
                                                 precioMin = if (esArtista && !precioMin.isNullOrBlank()) precioMin.toFloat() else null,

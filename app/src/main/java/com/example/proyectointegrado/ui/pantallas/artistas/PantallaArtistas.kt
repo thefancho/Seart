@@ -104,4 +104,4 @@ fun ArtistaItem(artista: Usuario, crearChat: (String) -> Unit,navegarPerfil: (St
 
 
 
-}
+

@@ -16,9 +16,6 @@ class TopBarViewModel @Inject constructor(
     private val _estado = MutableStateFlow(TopbarEstado())
     val estado: StateFlow<TopbarEstado> = _estado.asStateFlow()
 
-    init {
-        _estado.value = _estado.value.copy(usuarioid = userPreferences.getUserId() ?:"")
-    }
 
     fun onClickMenu() {
         _estado.value = _estado.value.copy(extendido = !_estado.value.extendido)
@@ -27,5 +24,10 @@ class TopBarViewModel @Inject constructor(
     fun logout(navigateToLogin: () -> Unit) {
         userPreferences.deleteUserId()
         navigateToLogin()
+    }
+    fun navegarPerfil(navegarPerfil: (String) -> Unit) {
+        val idUsuario=userPreferences.getUserId()
+
+        navegarPerfil(idUsuario?:"")
     }
 }

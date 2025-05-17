@@ -2,7 +2,7 @@ package com.example.proyectointegrado.modelo
 
 data class Usuario(
     val id: String = "",
-    val correo: String = "",
+    val email: String = "",
     val nombre: String = "",
     val nombreUsuario: String = "",
     val contraseña: String = "",
