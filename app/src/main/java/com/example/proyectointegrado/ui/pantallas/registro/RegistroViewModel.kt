@@ -98,7 +98,8 @@ class RegistroViewModel@Inject constructor(
                                                 esArtista = esArtista,
                                                 precioMin = if (esArtista && !precioMin.isNullOrBlank()) precioMin.toFloat() else null,
                                                 precioMax = if (esArtista && !precioMax.isNullOrBlank()) precioMax.toFloat() else null,
-                                                tags = if (esArtista && !tags.isNullOrEmpty()) tags else null
+                                                tags = if (esArtista && !tags.isNullOrEmpty()) tags else null,
+                                                datosExtras = mapOf("fotoPerfil" to "https://firebasestorage.googleapis.com/v0/b/proyecto-integrado-seart.firebasestorage.app/o/imagenes_perfil%2Favatar-predeterminado.jpg?alt=media&token=e1499eef-a5a6-4709-9dea-21f42d1bfc2b")
                                             )
 
                                             viewModelScope.launch {
@@ -136,9 +137,9 @@ class RegistroViewModel@Inject constructor(
 
     private suspend fun usuarioOcupado(user: String): Boolean {
         return when (val respuesta = usuarioRepository.isUserExistsUser(user)) {
-            is Respuesta.Exito -> respuesta.dato ?: false
-            is Respuesta.Fracaso -> false
-            Respuesta.Cargando -> false
+            is Respuesta.Exito -> respuesta.dato ?: true
+            is Respuesta.Fracaso -> true
+            Respuesta.Cargando -> true
         }
     }
 

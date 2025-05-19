@@ -22,6 +22,17 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    override suspend fun updateUserInFirestore(userId: String, nuevosDatos: Map<String, Any>): Respuesta<Unit> {
+        return try {
+            db.collection("usuarios")
+                .document(userId)
+                .update(nuevosDatos)
+                .await()
+            Respuesta.Exito(Unit)
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
     override suspend fun isUserExistsEmail(email: String): Respuesta<Boolean> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -68,6 +79,15 @@ class UsuarioRepositoryImpl @Inject constructor(
             val documentSnapshot = db.collection("usuarios").document(userId).get().await()
             val nombre = documentSnapshot.getString("nombre")
             Respuesta.Exito(nombre)
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
+    override suspend fun getUserUserById(userId: String): Respuesta<String?> {
+        return try {
+            val documentSnapshot = db.collection("usuarios").document(userId).get().await()
+            val usuario = documentSnapshot.getString("nombreUsuario")
+            Respuesta.Exito(usuario)
         } catch (e: Exception) {
             Respuesta.Fracaso(e)
         }

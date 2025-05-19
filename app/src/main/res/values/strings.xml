@@ -49,5 +49,6 @@
 
     //perfil
     <string name="p_perfil">Perfil</string>
-
+    <string name="btn_Guardar">Guardar</string>
+    <string name="i_perfil">https://firebasestorage.googleapis.com/v0/b/proyecto–integrado–seart.firebasestorage.app/o/imagenes_perfil%2Favatar–predeterminado.jpg?alt=media&amp;token=e1499eef–a5a6–4709–9dea-21f42d1bfc2b</string>
 </resources>
