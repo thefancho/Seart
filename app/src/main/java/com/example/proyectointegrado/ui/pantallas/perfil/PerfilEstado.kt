@@ -1,5 +1,6 @@
 package com.example.proyectointegrado.ui.pantallas.perfil
 
+import android.net.Uri
 import androidx.annotation.StringRes
 import com.example.proyectointegrado.modelo.Usuario
 
@@ -9,5 +10,6 @@ data class PerfilEstado(
     val esDueño: Boolean = false,
     val editando: Boolean = false,
     @StringRes val errorMessage: Int? = null,
+    val imagenTemporal: Uri? = null
 
     )

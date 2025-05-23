@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.example.proyectointegrado.R
+import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.theme.Purple40
 import com.example.proyectointegrado.ui.theme.PurpleGrey80
 
@@ -95,7 +96,11 @@ fun PantallaPerfil(
             )
         },
     ) { paddingValues ->
-        CuerpoDueño(paddingValues,estado,viewModel)
+
+        if(!estado.cargando){
+            CuerpoDueño(paddingValues,estado,viewModel)
+        }else{ Carga()}
+
     }
 }
 @Composable
@@ -118,6 +123,7 @@ fun CuerpoDueño(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         PerfilHeader(
+            estado= estado,
             fotoPerfil = estado.usuario?.datosExtras?.get("fotoPerfil") as? String,
             nombreUsuario = estado.usuario?.nombreUsuario ?: "Usuario desconocido",
             onEditClick = { viewModel.editarPerfil() },
@@ -138,6 +144,7 @@ fun CuerpoDueño(
 
 @Composable
 fun PerfilHeader(
+    estado:PerfilEstado,
     fotoPerfil: String?,
     nombreUsuario: String,
     dueño: Boolean,
@@ -154,7 +161,8 @@ fun PerfilHeader(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             AsyncImage(
-                model = fotoPerfil,
+                model = if(estado.imagenTemporal!= null){estado.imagenTemporal.toString()}
+                else {fotoPerfil} ,
                 contentDescription = "Foto de perfil",
                 modifier = Modifier
                     .size(80.dp)

@@ -33,6 +33,7 @@ class PerfilViewModel @Inject constructor(
 
     fun cargarPerfil(idPerfil: String) {
         viewModelScope.launch {
+            _estado.value = estado.value.copy(cargando = true)
             val idUsuarioActual = userPreferences.getUserId()
 
             when (val respuesta = usuarioRepository.getUserById(idPerfil)) {
@@ -72,29 +73,37 @@ class PerfilViewModel @Inject constructor(
             val usuario = estado.value.usuario ?: return@launch
             val storageRef = storage.reference.child("imagenes_perfil/${usuario.id}.jpg")
 
-            try {
-                storageRef.putFile(nuevaImagenUri).await()
-                val urlImagen = storageRef.downloadUrl.await().toString() // URL correcta
+            // 🔹 SOLO ACTUALIZA LA VISTA PREVIA
+            _estado.value = estado.value.copy(imagenTemporal = nuevaImagenUri)
 
-                // Actualizar el estado con la URL en datosExtras
+            try {
+                _estado.value = estado.value.copy(cargando = true)
+                storageRef.putFile(nuevaImagenUri).await()
+                val urlImagen = storageRef.downloadUrl.await().toString()
+
+                // 🔹 GUARDAR SOLO LA URL FINAL EN `datosExtras`
                 _estado.value = estado.value.copy(
                     usuario = usuario.copy(
                         datosExtras = usuario.datosExtras?.toMutableMap()?.apply {
-                            this["fotoPerfil"] = urlImagen // Aquí aseguramos que se almacena la URL
-                        } ?: mutableMapOf("fotoPerfil" to urlImagen)
-                    )
+                            this["fotoPerfil"] = urlImagen // Guarda la URL real en Firebase
+                        } ?: mutableMapOf("fotoPerfil" to urlImagen),
+                        // 🔹 Limpia la imagen temporal porque ya tiene la URL correcta
+                    ),
+                    imagenTemporal = null
                 )
+                btnGuardarOnClick()
+                _estado.value = estado.value.copy(cargando = false)
 
             } catch (e: Exception) {
                 Log.e("PerfilViewModel", "Error al subir imagen", e)
             }
         }
+
     }
-
-
 
     fun btnGuardarOnClick() {
         viewModelScope.launch {
+            _estado.value = estado.value.copy(cargando = true)
             val usuario = estado.value.usuario ?: return@launch
 
             val ocupado = usuarioOcupado(usuario.nombreUsuario)
