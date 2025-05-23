@@ -8,6 +8,7 @@ import com.example.proyectointegrado.R
 import com.example.proyectointegrado.data.UserPreferences
 import com.example.proyectointegrado.modelo.Respuesta
 import com.example.proyectointegrado.modelo.Usuario
+import com.example.proyectointegrado.repository.ChatRepository
 import com.example.proyectointegrado.repository.UsuarioRepository
 import com.example.proyectointegrado.ui.pantallas.login.LoginEstado
 import com.google.firebase.auth.FirebaseAuth
@@ -18,12 +19,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class PerfilViewModel @Inject constructor(
     private val usuarioRepository: UsuarioRepository,
     private val userPreferences: UserPreferences,
+    private val chatrepository: ChatRepository,
     private val storage: FirebaseStorage
 ) : ViewModel() {
 
@@ -59,12 +62,32 @@ class PerfilViewModel @Inject constructor(
     }
 
     fun editarPerfil(){
-        _estado.value = estado.value.copy(editando = true)
+        _estado.value = estado.value.copy(editando = !estado.value.editando)
     }
 
     fun onUserChange(nuevoNombre: String) {
         _estado.value = estado.value.copy(
             usuario = estado.value.usuario?.copy(nombreUsuario = nuevoNombre)
+        )
+    }
+
+    fun onBioChange(nuevaBio: String) {
+        _estado.value = estado.value.copy(
+            usuario = estado.value.usuario?.copy(
+                datosExtras = estado.value.usuario?.datosExtras?.toMutableMap()?.apply {
+                    this["bio"] = nuevaBio
+                } ?: mutableMapOf("bio" to nuevaBio)
+            )
+        )
+    }
+
+    fun onLinkChange(nuevoLink: String) {
+        _estado.value = estado.value.copy(
+            usuario = estado.value.usuario?.copy(
+                datosExtras = estado.value.usuario?.datosExtras?.toMutableMap()?.apply {
+                    this["link"] = nuevoLink
+                } ?: mutableMapOf("link" to nuevoLink)
+            )
         )
     }
 
@@ -91,7 +114,6 @@ class PerfilViewModel @Inject constructor(
                     ),
                     imagenTemporal = null
                 )
-                btnGuardarOnClick()
                 _estado.value = estado.value.copy(cargando = false)
 
             } catch (e: Exception) {
@@ -101,11 +123,43 @@ class PerfilViewModel @Inject constructor(
 
     }
 
-    fun btnGuardarOnClick() {
+    fun subirImagenYActualizarLista(imagenUri: Uri) {
+        viewModelScope.launch {
+            val usuario = estado.value.usuario ?: return@launch
+            val storageRef = storage.reference.child("imagenes_galeria/${usuario.id}/${UUID.randomUUID()}.jpg")
+
+            try {
+                _estado.value = estado.value.copy(cargando = true)
+                storageRef.putFile(imagenUri).await()
+                val urlImagen = storageRef.downloadUrl.await().toString()
+
+                // 🔹 ACTUALIZAR LA LISTA DE IMÁGENES EN `datosExtras`
+                val nuevasImagenes = usuario.datosExtras["imagenes"] as? List<String> ?: emptyList()
+                val listaActualizada = nuevasImagenes.toMutableList().apply { add(urlImagen) }
+
+                _estado.value = estado.value.copy(
+                    usuario = usuario.copy(
+                        datosExtras = usuario.datosExtras?.toMutableMap()?.apply {
+                            this["imagenes"] = listaActualizada
+                        } ?: mutableMapOf("imagenes" to listaActualizada)
+                    )
+                )
+
+                guardarDatosUsuario() // 🔥 Guardar cambios en Firestore
+                _estado.value = estado.value.copy(cargando = false)
+
+            } catch (e: Exception) {
+                Log.e("PerfilViewModel", "Error al subir imagen", e)
+            }
+        }
+    }
+
+    fun guardarDatosUsuario() {
         viewModelScope.launch {
             _estado.value = estado.value.copy(cargando = true)
             val usuario = estado.value.usuario ?: return@launch
 
+            // 🔹 Verifica si el nombre de usuario está ocupado
             val ocupado = usuarioOcupado(usuario.nombreUsuario)
             if (ocupado) {
                 _estado.value = estado.value.copy(errorMessage = R.string.error_usuario_ocupado, cargando = false)
@@ -113,8 +167,17 @@ class PerfilViewModel @Inject constructor(
             }
 
             val datosExtrasActualizados = usuario.datosExtras?.toMutableMap()?.apply {
-                this["fotoPerfil"] = usuario.datosExtras?.get("fotoPerfil") ?: "https://firebasestorage.googleapis.com/v0/b/proyecto-integrado-seart.firebasestorage.app/o/imagenes_perfil%2Favatar-predeterminado.jpg?alt=media&token=e1499eef-a5a6-4709-9dea-21f42d1bfc2b"
-            } ?: mutableMapOf("fotoPerfil" to "https://firebasestorage.googleapis.com/v0/b/proyecto-integrado-seart.firebasestorage.app/o/imagenes_perfil%2Favatar-predeterminado.jpg?alt=media&token=e1499eef-a5a6-4709-9dea-21f42d1bfc2b")
+                this["fotoPerfil"] = this["fotoPerfil"] ?: "URL por defecto"
+                this["bio"] = this["bio"] ?: "Biografía vacía"
+                this["link"] = this["link"] ?: "No hay link"
+                val imagenesGuardadas = this["imagenes"] as? List<*> ?: emptyList<Any>()
+                this["imagenes"] = imagenesGuardadas.filterIsInstance<String>()
+            } ?: mutableMapOf(
+                "fotoPerfil" to "URL por defecto",
+                "bio" to "Biografía vacía",
+                "link" to "No hay link",
+                "imagenes" to emptyList<String>()
+            )
 
 
             val nuevosDatos = mapOf(
@@ -140,6 +203,9 @@ class PerfilViewModel @Inject constructor(
         }
     }
 
+
+
+
     private suspend fun usuarioOcupado(user: String): Boolean {
         val usuarioIdActual = userPreferences.getUserId() ?: return true
 
@@ -159,6 +225,20 @@ class PerfilViewModel @Inject constructor(
             is Respuesta.Fracaso -> true
             Respuesta.Cargando -> true
         }
+    }
+
+    fun crearChatConArtista(artistaId: String, onNavigateToChat: (String) -> Unit) {
+        viewModelScope.launch {
+            val userId = userPreferences.getUserId() ?: return@launch // ✅ Obtiene el User ID actual
+
+            val respuesta = chatrepository.createChatIfNotExists(userId, artistaId)
+            if (respuesta is Respuesta.Exito && respuesta.dato != null) {
+                onNavigateToChat(respuesta.dato) // 🔥 Navegar al chat con el ID obtenido
+            } else {
+                Log.e("ArtistasViewModel", "Error al crear o encontrar el chat")
+            }
+        }
+
     }
 
 
