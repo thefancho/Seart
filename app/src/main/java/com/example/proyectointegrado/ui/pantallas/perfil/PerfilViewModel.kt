@@ -7,11 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.data.UserPreferences
 import com.example.proyectointegrado.modelo.Respuesta
-import com.example.proyectointegrado.modelo.Usuario
 import com.example.proyectointegrado.repository.ChatRepository
 import com.example.proyectointegrado.repository.UsuarioRepository
-import com.example.proyectointegrado.ui.pantallas.login.LoginEstado
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.storage.FirebaseStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,10 +104,9 @@ class PerfilViewModel @Inject constructor(
                 // 🔹 GUARDAR SOLO LA URL FINAL EN `datosExtras`
                 _estado.value = estado.value.copy(
                     usuario = usuario.copy(
-                        datosExtras = usuario.datosExtras?.toMutableMap()?.apply {
+                        datosExtras = usuario.datosExtras.toMutableMap().apply {
                             this["fotoPerfil"] = urlImagen // Guarda la URL real en Firebase
-                        } ?: mutableMapOf("fotoPerfil" to urlImagen),
-                        // 🔹 Limpia la imagen temporal porque ya tiene la URL correcta
+                        },
                     ),
                     imagenTemporal = null
                 )
@@ -121,6 +117,17 @@ class PerfilViewModel @Inject constructor(
             }
         }
 
+    }
+
+    fun onPrecioMinChange(precioMin: Float) {
+        _estado.value = estado.value.copy(
+            usuario = estado.value.usuario?.copy(precioMin = precioMin)
+        )
+    }
+    fun onPrecioMaxChange(precioMax: Float) {
+        _estado.value = estado.value.copy(
+            usuario = estado.value.usuario?.copy(precioMax = precioMax)
+        )
     }
 
     fun subirImagenYActualizarLista(imagenUri: Uri) {
@@ -159,30 +166,26 @@ class PerfilViewModel @Inject constructor(
             _estado.value = estado.value.copy(cargando = true)
             val usuario = estado.value.usuario ?: return@launch
 
-            // 🔹 Verifica si el nombre de usuario está ocupado
+            // Verifica si el nombre de usuario está ocupado
             val ocupado = usuarioOcupado(usuario.nombreUsuario)
             if (ocupado) {
                 _estado.value = estado.value.copy(errorMessage = R.string.error_usuario_ocupado, cargando = false)
                 return@launch
             }
 
-            val datosExtrasActualizados = usuario.datosExtras?.toMutableMap()?.apply {
+            val datosExtrasActualizados = usuario.datosExtras.toMutableMap().apply {
                 this["fotoPerfil"] = this["fotoPerfil"] ?: "URL por defecto"
                 this["bio"] = this["bio"] ?: "Biografía vacía"
                 this["link"] = this["link"] ?: "No hay link"
                 val imagenesGuardadas = this["imagenes"] as? List<*> ?: emptyList<Any>()
                 this["imagenes"] = imagenesGuardadas.filterIsInstance<String>()
-            } ?: mutableMapOf(
-                "fotoPerfil" to "URL por defecto",
-                "bio" to "Biografía vacía",
-                "link" to "No hay link",
-                "imagenes" to emptyList<String>()
-            )
-
+            }
 
             val nuevosDatos = mapOf(
                 "nombreUsuario" to usuario.nombreUsuario,
-                "datosExtras" to datosExtrasActualizados.mapValues { it.value as Any }
+                "precioMin" to usuario.precioMin,
+                "precioMax" to usuario.precioMax,
+                "datosExtras" to datosExtrasActualizados.mapValues { it.value  }
             )
 
             when (usuarioRepository.updateUserInFirestore(usuario.id, nuevosDatos)) {
@@ -240,6 +243,47 @@ class PerfilViewModel @Inject constructor(
         }
 
     }
+
+    fun eliminarImagen(imagenUrl: String) {
+        val usuarioActual = _estado.value.usuario ?: return
+        val listaImagenes = usuarioActual.datosExtras["imagenes"] as? List<String> ?: emptyList()
+        val nuevaLista = listaImagenes.filterNot { it == imagenUrl }
+
+        val nuevosDatosExtras = usuarioActual.datosExtras.toMutableMap().apply {
+            this["imagenes"] = nuevaLista
+        }
+
+        _estado.value = _estado.value.copy(
+            usuario = usuarioActual.copy(datosExtras = nuevosDatosExtras),
+            imagenSeleccionada = null // 🏆 Cerrar el diálogo
+        )
+
+        eliminarImagenDeFirebase(imagenUrl)
+        guardarDatosUsuario()
+    }
+
+
+    private fun eliminarImagenDeFirebase(imagenUrl: String) {
+        viewModelScope.launch {
+            try {
+                val referencia = storage.getReferenceFromUrl(imagenUrl)
+                referencia.delete().await()
+                Log.d("PerfilViewModel", "Imagen eliminada correctamente")
+            } catch (e: Exception) {
+                Log.e("PerfilViewModel", "Error al eliminar la imagen de Firebase", e)
+            }
+        }
+    }
+
+    fun seleccionarImagen(imagenUrl: String) {
+        _estado.value = estado.value.copy(imagenSeleccionada = imagenUrl)
+    }
+
+    fun cerrarDialogoImagen() {
+        _estado.value = estado.value.copy(imagenSeleccionada = null)
+    }
+
+
 
 
 }

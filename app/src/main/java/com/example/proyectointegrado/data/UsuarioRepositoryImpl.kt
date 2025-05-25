@@ -22,7 +22,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-    override suspend fun updateUserInFirestore(userId: String, nuevosDatos: Map<String, Any>): Respuesta<Unit> {
+    override suspend fun updateUserInFirestore(userId: String, nuevosDatos: Map<String, Any?>): Respuesta<Unit> {
         return try {
             db.collection("usuarios")
                 .document(userId)

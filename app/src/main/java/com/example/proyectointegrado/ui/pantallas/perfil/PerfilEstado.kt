@@ -10,6 +10,7 @@ data class PerfilEstado(
     val esDueño: Boolean = false,
     val editando: Boolean = false,
     @StringRes val errorMessage: Int? = null,
-    val imagenTemporal: Uri? = null
+    val imagenTemporal: Uri? = null,
+    val imagenSeleccionada: String? = null
 
     )

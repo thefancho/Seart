@@ -21,14 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -61,7 +60,8 @@ import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.theme.Purple40
 import com.example.proyectointegrado.ui.theme.PurpleGrey80
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import com.example.proyectointegrado.ui.componentes.ImageDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,7 +144,16 @@ fun CuerpoDueño(
             Spacer(modifier = Modifier.height(16.dp))
             if(estado.usuario?.esArtista == true){
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    GaleriaImagenes(imagenes = estado.usuario.datosExtras["imagenes"] as? List<String>)
+                    GaleriaImagenes(
+                        imagenes = estado.usuario.datosExtras["imagenes"] as? List<String>,
+                        onImagenSeleccionada = { viewModel.seleccionarImagen(it) }
+                    )
+                    ImageDialog(
+                        esdueño = estado.esDueño,
+                        imagenUrl = estado.imagenSeleccionada,
+                        onCerrar = { viewModel.cerrarDialogoImagen() },
+                        onEliminar = { estado.imagenSeleccionada?.let { viewModel.eliminarImagen(it) } }
+                    )
                     if(estado.esDueño){
                         Button(onClick = { imageLauncher.launch("image/*") }) {
                             Text(text = "Añadir imagen")
@@ -262,7 +271,7 @@ fun PerfilHeader(
 
 
 @Composable
-fun GaleriaImagenes(imagenes: List<String>?) {
+fun GaleriaImagenes(imagenes: List<String>?, onImagenSeleccionada: (String) -> Unit) {
     Column(modifier = Modifier.padding(16.dp)) {
         if (imagenes.isNullOrEmpty()) {
             Text(
@@ -281,19 +290,23 @@ fun GaleriaImagenes(imagenes: List<String>?) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(imagenes) { imagenUrl ->
-                    AsyncImage(
-                        model = imagenUrl,
-                        contentDescription = "Imagen de galería",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f) // Para que las imágenes sean cuadradas
-                            .clip(RoundedCornerShape(8.dp))
-                    )
+                    Box {
+                        AsyncImage(
+                            model = imagenUrl,
+                            contentDescription = "Imagen de galería",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onImagenSeleccionada(imagenUrl) }
+                        )
+                    }
                 }
             }
         }
     }
 }
+
 
 @Composable
 fun BtnGuardar(btnGuardarOnClick: () -> Unit) {
@@ -355,12 +368,39 @@ fun ColumnEditando(
         )
         if (estado.usuario?.esArtista == true) {
             TextField(
-                value = estado.usuario?.datosExtras?.get("link") as? String ?: "",
+                value = estado.usuario.datosExtras["link"] as? String ?: "",
                 onValueChange = { viewModel.onLinkChange(it) },
                 modifier = Modifier.fillMaxWidth(),
                 textStyle = MaterialTheme.typography.bodyLarge,
                 label = { Text(text = "Link a portfolio") }
             )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TextField(
+                    value = estado.usuario.precioMin.toString(),
+                    onValueChange = {
+                        it.toFloatOrNull()?.let { valor -> viewModel.onPrecioMinChange(valor) }
+                    },
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    label = { Text(text = "Precio mínimo") }
+                )
+
+                TextField(
+                    value = estado.usuario.precioMax.toString(),
+                    onValueChange = {
+                        it.toFloatOrNull()?.let { valor -> viewModel.onPrecioMaxChange(valor) }
+                    },
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number),
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    label = { Text(text = "Precio máximo") }
+                )
+            }
+
         }
     }
 }
