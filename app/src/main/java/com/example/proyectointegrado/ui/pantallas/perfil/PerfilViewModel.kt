@@ -88,6 +88,22 @@ class PerfilViewModel @Inject constructor(
         )
     }
 
+    fun onAddTag(nuevoTag: String) {
+        val usuarioActual = _estado.value.usuario ?: return
+        val nuevaLista = usuarioActual.tags.orEmpty().toMutableList().apply { add(nuevoTag) }
+        _estado.value = _estado.value.copy(
+            usuario = usuarioActual.copy(tags = nuevaLista)
+        )
+    }
+
+    fun onRemoveTag(tag: String) {
+        val usuarioActual = _estado.value.usuario ?: return
+        val nuevaLista = usuarioActual.tags.orEmpty().filterNot { it == tag }
+        _estado.value = _estado.value.copy(
+            usuario = usuarioActual.copy(tags = nuevaLista)
+        )
+    }
+
     fun onImageChange(nuevaImagenUri: Uri) {
         viewModelScope.launch {
             val usuario = estado.value.usuario ?: return@launch
@@ -185,6 +201,7 @@ class PerfilViewModel @Inject constructor(
                 "nombreUsuario" to usuario.nombreUsuario,
                 "precioMin" to usuario.precioMin,
                 "precioMax" to usuario.precioMax,
+                "tags" to usuario.tags,
                 "datosExtras" to datosExtrasActualizados.mapValues { it.value  }
             )
 

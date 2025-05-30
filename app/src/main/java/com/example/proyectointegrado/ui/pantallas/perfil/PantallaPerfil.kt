@@ -18,12 +18,15 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +34,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -46,6 +51,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -324,9 +332,9 @@ fun BtnGuardar(btnGuardarOnClick: () -> Unit) {
 
 @Composable
 fun ColumnEditando(
-    estado:PerfilEstado,
+    estado: PerfilEstado,
     viewModel: PerfilViewModel
-){
+) {
     val perfilLauncher =
         rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri ->
             uri?.let { viewModel.onImageChange(it) }
@@ -335,7 +343,7 @@ fun ColumnEditando(
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally // 🔹 Centrar elementos en la columna
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = Modifier
@@ -345,7 +353,8 @@ fun ColumnEditando(
                 .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
         ) {
             AsyncImage(
-                model = estado.imagenTemporal?.toString() ?: estado.usuario?.datosExtras?.get("fotoPerfil") as? String,
+                model = estado.imagenTemporal?.toString()
+                    ?: estado.usuario?.datosExtras?.get("fotoPerfil") as? String,
                 contentDescription = "Foto de perfil",
                 modifier = Modifier.fillMaxSize()
             )
@@ -366,6 +375,7 @@ fun ColumnEditando(
             textStyle = MaterialTheme.typography.bodyLarge,
             label = { Text(text = "Biografía") }
         )
+
         if (estado.usuario?.esArtista == true) {
             TextField(
                 value = estado.usuario.datosExtras["link"] as? String ?: "",
@@ -374,6 +384,46 @@ fun ColumnEditando(
                 textStyle = MaterialTheme.typography.bodyLarge,
                 label = { Text(text = "Link a portfolio") }
             )
+
+            // 🔹 Mostrar y editar los tags
+            Text(text = "Tags", style = MaterialTheme.typography.titleMedium)
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 300.dp), // Limitar la altura máxima para evitar el error
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                items(estado.usuario?.tags ?: emptyList()) { tag ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(tag, style = MaterialTheme.typography.bodyLarge)
+                        IconButton(onClick = { viewModel.onRemoveTag(tag) }) {
+                            Icon(Icons.Default.Close, contentDescription = "Eliminar tag")
+                        }
+                    }
+                }
+            }
+
+            var nuevoTag by remember { mutableStateOf("") }
+            TextField(
+                value = nuevoTag,
+                onValueChange = { nuevoTag = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Añadir tag") },
+                trailingIcon = {
+                    IconButton(onClick = {
+                        if (nuevoTag.isNotBlank()) {
+                            viewModel.onAddTag(nuevoTag)
+                            nuevoTag = ""
+                        }
+                    }) {
+                        Icon(Icons.Default.Add, contentDescription = "Agregar tag")
+                    }
+                }
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -400,10 +450,10 @@ fun ColumnEditando(
                     label = { Text(text = "Precio máximo") }
                 )
             }
-
         }
     }
 }
+
 
 
 
