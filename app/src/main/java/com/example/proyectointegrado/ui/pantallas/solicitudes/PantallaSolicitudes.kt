@@ -22,14 +22,13 @@ import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
 @Composable
 fun PantallaSolicitudes(
     navegarLogin: () -> Unit,
-    navegarInicio: () -> Unit,
     navegarSolicitudes: () -> Unit,
     navegarArtistas: () -> Unit,
     navegarPerfil: (String) -> Unit
 ) {
     Scaffold(
         topBar = { TopBar({},false,navegarPerfil,navegarLogin,stringResource(R.string.T_solicitudes)) },
-        bottomBar = { NavBar(navegarInicio,navegarSolicitudes,navegarArtistas,2) }
+        bottomBar = { NavBar(navegarSolicitudes,navegarArtistas,2) }
     ) {
         Spacer(Modifier.padding(it))
         CuerpoSolicitudes()
@@ -53,6 +52,6 @@ fun CuerpoSolicitudes(){
 @Composable
 fun PantallaSolicitudesPreview() {
     ProyectoIntegradoTheme {
-        PantallaSolicitudes({},{},{},{},{})
+        PantallaSolicitudes({},{},{},{})
     }
 }

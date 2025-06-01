@@ -10,7 +10,6 @@ import com.example.proyectointegrado.data.UserPreferences
 import com.example.proyectointegrado.ui.pantallas.artistas.PantallaArtistas
 import com.example.proyectointegrado.ui.pantallas.chats.PantallaChat
 import com.example.proyectointegrado.ui.pantallas.chats.PantallaMisChats
-import com.example.proyectointegrado.ui.pantallas.inicio.PantallaMain
 import com.example.proyectointegrado.ui.pantallas.login.PantallaLogin
 import com.example.proyectointegrado.ui.pantallas.perfil.PantallaPerfil
 import com.example.proyectointegrado.ui.pantallas.registro.PantallaRegistro
@@ -19,37 +18,26 @@ import com.example.proyectointegrado.ui.pantallas.solicitudes.PantallaSolicitude
 @Composable
 fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPreferences) {
     val userId = userPreferences.getUserId()
-    val startDestination = if (userId != null) PantallasApp.PantallaMain.ruta else PantallasApp.PantallaLogin.ruta
+    val startDestination = if (userId != null) PantallasApp.PantallaSolicitudes.ruta else PantallasApp.PantallaLogin.ruta
 
     NavHost(navController = navHostController, startDestination = startDestination) {
 
         composable(route = PantallasApp.PantallaLogin.ruta ){
             PantallaLogin(
                 navegarRegistro = {navHostController.navigate(route = PantallasApp.PantallaRegistro.ruta)},
-                navegarMain = {navHostController.navigate(route = PantallasApp.PantallaMain.ruta)},
+                navegarSolicitudes = {navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta)},
             )
         }
         composable(route = PantallasApp.PantallaRegistro.ruta ){
             PantallaRegistro(
-                navegarMain = {navHostController.navigate(route = PantallasApp.PantallaMain.ruta)},
+                navegarSolicitudes = {navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta)},
                 navegarLogin = {navHostController.navigate(route = PantallasApp.PantallaLogin.ruta)},
-                navegarPerfil = { perfilId -> navHostController.navigate(route = PantallasApp.PantallaPerfil.crearRuta(perfilId)) }
-            )
-        }
-
-        composable(route = PantallasApp.PantallaMain.ruta ) {
-            PantallaMain(
-                navegarLogin = {navHostController.navigate(route = PantallasApp.PantallaLogin.ruta)},
-                navegarInicio = { navHostController.navigate(route = PantallasApp.PantallaMain.ruta) },
-                navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
-                navegarArtistas = { navHostController.navigate(route = PantallasApp.PantallaArtistas.ruta) },
                 navegarPerfil = { perfilId -> navHostController.navigate(route = PantallasApp.PantallaPerfil.crearRuta(perfilId)) }
             )
         }
         composable(route = PantallasApp.PantallaSolicitudes.ruta ) {
             PantallaSolicitudes(
                 navegarLogin = {navHostController.navigate(route = PantallasApp.PantallaLogin.ruta)},
-                navegarInicio = { navHostController.navigate(route = PantallasApp.PantallaMain.ruta) },
                 navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
                 navegarArtistas = { navHostController.navigate(route = PantallasApp.PantallaArtistas.ruta) },
                 navegarPerfil = { perfilId -> navHostController.navigate(route = PantallasApp.PantallaPerfil.crearRuta(perfilId)) }
@@ -58,7 +46,6 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
         composable(route = PantallasApp.PantallaArtistas.ruta ) {
             PantallaArtistas(
                 navegarLogin = {navHostController.navigate(route = PantallasApp.PantallaLogin.ruta)},
-                navegarInicio = { navHostController.navigate(route = PantallasApp.PantallaMain.ruta) },
                 navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
                 navegarArtistas = { navHostController.navigate(route = PantallasApp.PantallaArtistas.ruta) },
                 navegarMisChats = { navHostController.navigate(route = PantallasApp.PantallaMisChats.ruta) },
@@ -93,7 +80,7 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
         ) { backStackEntry ->
             val perfilId = backStackEntry.arguments?.getString("perfilId") ?: return@composable
             PantallaPerfil(
-                navegarMain = { navHostController.navigate(route = PantallasApp.PantallaMain.ruta) },
+                navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
                 perfilId,
                 navegarChat = { chatId -> navHostController.navigate(route = PantallasApp.PantallaChat.crearRuta(chatId)) }
             )

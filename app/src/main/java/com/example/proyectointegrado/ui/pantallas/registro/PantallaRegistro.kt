@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaRegistro(
-    navegarMain: () -> Unit,
+    navegarSolicitudes: () -> Unit,
     navegarLogin: () -> Unit,
     navegarPerfil: (String) -> Unit,
 ){
@@ -102,7 +102,7 @@ fun PantallaRegistro(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
-                    CuerpoRegistro(navegarMain,navegarPerfil)
+                    CuerpoRegistro(navegarSolicitudes,navegarPerfil)
                 }
             }
         }

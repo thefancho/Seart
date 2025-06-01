@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun PantallaLogin(
     navegarRegistro: () -> Unit,
-    navegarMain: () -> Unit
+    navegarSolicitudes: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -74,7 +74,7 @@ fun PantallaLogin(
         },
     ) {
         Spacer(Modifier.padding(it))
-        CuerpoLogin(navegarRegistro,navegarMain)
+        CuerpoLogin(navegarRegistro,navegarSolicitudes)
         Spacer(Modifier.padding(it))
     }
 }

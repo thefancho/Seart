@@ -33,7 +33,6 @@ import com.example.proyectointegrado.ui.componentes.topBar.TopBar
 @Composable
 fun PantallaArtistas(
     navegarLogin: () -> Unit,
-    navegarInicio: () -> Unit,
     navegarSolicitudes: () -> Unit,
     navegarArtistas: () -> Unit,
     navegarMisChats: () -> Unit,
@@ -44,7 +43,7 @@ fun PantallaArtistas(
 
     Scaffold(
         topBar = { TopBar(navegarMisChats,true,navegarPerfil,navegarLogin,stringResource(R.string.T_artistas)) },
-        bottomBar = { NavBar(navegarInicio,navegarSolicitudes,navegarArtistas,3) }
+        bottomBar = { NavBar(navegarSolicitudes,navegarArtistas,3) }
     ) {
         Spacer(Modifier.padding(it))
         CuerpoArtistas(viewModel,navegarChat,navegarPerfil)

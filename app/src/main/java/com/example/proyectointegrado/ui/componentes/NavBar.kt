@@ -19,7 +19,6 @@ import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
 
 @Composable
 fun NavBar(
-    navegarInicio: () -> Unit,
     navegarSolicitudes: () -> Unit,
     navegarArtistas: () -> Unit,
     seleccionado:Int,
@@ -29,21 +28,6 @@ fun NavBar(
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
         modifier = modifier
     ) {
-        NavigationBarItem(
-            icon = {
-                Icon(             //todo ImageVector.vectorResource(id = R.drawable.icono_inicio)
-                    imageVector = Icons.Default.Home,
-                    contentDescription = null
-                )
-            },
-            label = {
-                Text(stringResource(R.string.T_inicio))
-            },
-            selected = seleccionado == 1,
-            onClick = {
-                navegarInicio()
-            },
-        )
         NavigationBarItem(
             icon = {
                 Icon(             //todo ImageVector.vectorResource(id = R.drawable.icono_solicitudes)
@@ -81,6 +65,6 @@ fun NavBar(
 @Composable
 fun PreviewNavBar(){
     ProyectoIntegradoTheme {
-        NavBar({},{},{},3)
+        NavBar({},{},3)
     }
 }

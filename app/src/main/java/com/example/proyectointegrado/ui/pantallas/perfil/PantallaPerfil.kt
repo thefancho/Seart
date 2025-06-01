@@ -74,7 +74,7 @@ import com.example.proyectointegrado.ui.componentes.ImageDialog
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PantallaPerfil(
-    navegarMain: () -> Unit,
+    navegarSolicitudes: () -> Unit,
     perfilId: String,
     navegarChat: (String) -> Unit,
 ) {
@@ -100,7 +100,7 @@ fun PantallaPerfil(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { if(!estado.editando){navegarMain()}else{viewModel.editarPerfil()} }) {
+                    IconButton(onClick = { if(!estado.editando){navegarSolicitudes()}else{viewModel.editarPerfil()} }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Atrás"
