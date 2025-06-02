@@ -25,15 +25,50 @@ class ArtistasViewModel @Inject constructor(
     private val _estado = MutableStateFlow(ArtistasEstado())
     val estado: StateFlow<ArtistasEstado> = _estado.asStateFlow()
 
+
+
     init {
         viewModelScope.launch {
             _estado.value = _estado.value.copy(cargando = true)
-            val respuesta = usuarioRepository.getListaArtistas()
+            val respuesta = usuarioRepository.getListaArtistas(userPreferences.getUserId().toString())
             if (respuesta is Respuesta.Exito) {
                 _estado.value = _estado.value.copy(artistas = respuesta.dato ?: emptyList(), cargando = false)
             } else {
                 Log.e("ArtistasViewModel", "Error al obtener artistas")
                 _estado.value.copy(cargando = false)
+            }
+        }
+    }
+    fun actualizarBusqueda(nuevoTexto: String) {
+        _estado.value = _estado.value.copy(estadoBusqueda = nuevoTexto)
+    }
+
+    fun actualizarTipoBusqueda(nuevoTipo: String) {
+        _estado.value = _estado.value.copy(tipoBusqueda = nuevoTipo)
+    }
+    fun ejecutarBusqueda() {
+        viewModelScope.launch {
+            _estado.value = _estado.value.copy(cargando = true)
+
+            val excluirId = userPreferences.getUserId().toString()
+            val respuesta = when (_estado.value.tipoBusqueda) {
+                "Nombre" -> usuarioRepository.getArtistasPorNombre(_estado.value.estadoBusqueda, excluirId)
+                "Tags" -> usuarioRepository.getArtistasPorTags(_estado.value.estadoBusqueda, excluirId)
+                "Presupuesto" -> {
+                    val presupuesto = _estado.value.estadoBusqueda.toFloatOrNull()
+                    if (presupuesto != null) {
+                        usuarioRepository.getArtistasPorPresupuesto(presupuesto, excluirId)
+                    } else {
+                        Respuesta.Exito(emptyList()) // Si el input no es válido, devolver vacío
+                    }
+                }
+                else -> Respuesta.Exito(emptyList())
+            }
+
+            if (respuesta is Respuesta.Exito) {
+                _estado.value = _estado.value.copy(artistas = respuesta.dato ?: emptyList(), cargando = false)
+            } else {
+                _estado.value = _estado.value.copy(cargando = false)
             }
         }
     }

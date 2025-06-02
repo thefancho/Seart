@@ -109,18 +109,87 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-    override suspend fun getListaArtistas(): Respuesta<List<Usuario>> {
+    override suspend fun getListaArtistas(excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
                 .whereEqualTo("esArtista", true)
                 .get()
                 .await()
 
-            val listaArtistas = querySnapshot.documents.mapNotNull { it.toObject(Usuario::class.java) }
+            // Filtrar, mezclar aleatoriamente y luego tomar máximo 10 artistas
+            val listaArtistas = querySnapshot.documents
+                .mapNotNull { it.toObject(Usuario::class.java) }
+                .filter { it.id != excluirId }
+                .shuffled() // Mezclar aleatoriamente
+                .take(10)  // Limitar a 10
+
             Respuesta.Exito(listaArtistas)
         } catch (e: Exception) {
             Respuesta.Fracaso(e)
         }
     }
+    override suspend fun getArtistasPorNombre(nombre: String, excluirId: String): Respuesta<List<Usuario>> {
+        return try {
+            val querySnapshot = db.collection("usuarios")
+                .whereEqualTo("esArtista", true)
+                .whereGreaterThanOrEqualTo("nombre", nombre)
+                .whereLessThanOrEqualTo("nombre", nombre + "\uf8ff") // Búsqueda textual en Firebase
+                .get()
+                .await()
+
+            val listaArtistas = querySnapshot.documents
+                .mapNotNull { it.toObject(Usuario::class.java) }
+                .filter { it.id != excluirId }
+                .shuffled()
+                .take(10)
+
+            Respuesta.Exito(listaArtistas)
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
+
+    override suspend fun getArtistasPorTags(tag: String, excluirId: String): Respuesta<List<Usuario>> {
+        return try {
+            val querySnapshot = db.collection("usuarios")
+                .whereEqualTo("esArtista", true)
+                .whereArrayContains("tags", tag) // Filtrar por lista de tags
+                .get()
+                .await()
+
+            val listaArtistas = querySnapshot.documents
+                .mapNotNull { it.toObject(Usuario::class.java) }
+                .filter { it.id != excluirId }
+                .shuffled()
+                .take(10)
+
+            Respuesta.Exito(listaArtistas)
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
+
+    override suspend fun getArtistasPorPresupuesto(presupuesto: Float, excluirId: String): Respuesta<List<Usuario>> {
+        return try {
+            val querySnapshot = db.collection("usuarios")
+                .whereEqualTo("esArtista", true)
+                .whereLessThanOrEqualTo("precioMin", presupuesto) // ✅ El mínimo debe ser menor o igual
+                .whereGreaterThanOrEqualTo("precioMax", presupuesto) // ✅ El máximo debe ser mayor o igual
+                .get()
+                .await()
+
+            val listaArtistas = querySnapshot.documents
+                .mapNotNull { it.toObject(Usuario::class.java) }
+                .filter { it.id != excluirId }
+                .shuffled()
+                .take(10)
+
+            Respuesta.Exito(listaArtistas)
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
+
+
 
 }
