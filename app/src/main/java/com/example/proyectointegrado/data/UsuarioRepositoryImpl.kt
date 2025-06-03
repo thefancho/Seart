@@ -171,24 +171,39 @@ class UsuarioRepositoryImpl @Inject constructor(
 
     override suspend fun getArtistasPorPresupuesto(presupuesto: Float, excluirId: String): Respuesta<List<Usuario>> {
         return try {
-            val querySnapshot = db.collection("usuarios")
+            val artistasMin = db.collection("usuarios")
                 .whereEqualTo("esArtista", true)
-                .whereLessThanOrEqualTo("precioMin", presupuesto) // ✅ El mínimo debe ser menor o igual
-                .whereGreaterThanOrEqualTo("precioMax", presupuesto) // ✅ El máximo debe ser mayor o igual
+                .whereLessThanOrEqualTo("precioMin", presupuesto)
                 .get()
                 .await()
-
-            val listaArtistas = querySnapshot.documents
+                .documents
                 .mapNotNull { it.toObject(Usuario::class.java) }
-                .filter { it.id != excluirId }
+
+            val artistasMax = db.collection("usuarios")
+                .whereEqualTo("esArtista", true)
+                .whereGreaterThanOrEqualTo("precioMax", presupuesto)
+                .get()
+                .await()
+                .documents
+                .mapNotNull { it.toObject(Usuario::class.java) }
+
+            // Intersección manual basada en ID
+            val artistasFiltrados = artistasMin.filter { artistaMin ->
+                artistasMax.any { artistaMax -> artistaMax.id == artistaMin.id }
+            }
+
+            val listaArtistas = artistasFiltrados
+                .filter { it.id != excluirId } // Excluir el ID especificado
                 .shuffled()
-                .take(10)
+                .take(10) // Seleccionar solo 10 artistas aleatorios
 
             Respuesta.Exito(listaArtistas)
         } catch (e: Exception) {
             Respuesta.Fracaso(e)
         }
     }
+
+
 
 
 
