@@ -17,6 +17,8 @@ interface UsuarioRepository {
 
     suspend fun getUserIdByEmail(email: String): Respuesta<String?>
 
+    suspend fun getUserIdByUserName(user: String): Respuesta<String?>
+
     suspend fun getUserNameById(userId: String): Respuesta<String?>
 
     suspend fun getUserUserById(userId: String): Respuesta<String?>
@@ -30,6 +32,8 @@ interface UsuarioRepository {
     suspend fun getArtistasPorTags(tag: String, excluirId: String): Respuesta<List<Usuario>>
 
     suspend fun getArtistasPorPresupuesto(presupuesto: Float, excluirId: String): Respuesta<List<Usuario>>
+
+    suspend fun isUserArtist(userId: String): Respuesta<Boolean>
 
 
 

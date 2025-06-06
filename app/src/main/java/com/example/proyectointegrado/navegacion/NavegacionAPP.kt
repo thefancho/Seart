@@ -81,6 +81,7 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
             val perfilId = backStackEntry.arguments?.getString("perfilId") ?: return@composable
             PantallaPerfil(
                 navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
+                navegarArtistas = { navHostController.navigate(route = PantallasApp.PantallaArtistas.ruta) },
                 perfilId,
                 navegarChat = { chatId -> navHostController.navigate(route = PantallasApp.PantallaChat.crearRuta(chatId)) }
             )

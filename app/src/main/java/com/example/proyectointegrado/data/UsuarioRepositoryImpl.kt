@@ -74,6 +74,23 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    override suspend fun getUserIdByUserName(user: String): Respuesta<String?> {
+        return try {
+            val querySnapshot = db.collection("usuarios")
+                .whereEqualTo("nombreUsuario", user)
+                .get()
+                .await()
+
+            if (querySnapshot.documents.isNotEmpty()) {
+                val userId = querySnapshot.documents[0].id
+                Respuesta.Exito(userId)
+            } else {
+                Respuesta.Exito(null) // Usuario no encontrado
+            }
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
     override suspend fun getUserNameById(userId: String): Respuesta<String?> {
         return try {
             val documentSnapshot = db.collection("usuarios").document(userId).get().await()
@@ -148,7 +165,6 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-
     override suspend fun getArtistasPorTags(tag: String, excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -168,7 +184,6 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-
     override suspend fun getArtistasPorPresupuesto(presupuesto: Float, excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val artistasMin = db.collection("usuarios")
@@ -198,6 +213,19 @@ class UsuarioRepositoryImpl @Inject constructor(
                 .take(10) // Seleccionar solo 10 artistas aleatorios
 
             Respuesta.Exito(listaArtistas)
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
+    override suspend fun isUserArtist(userId: String): Respuesta<Boolean> {
+        return try {
+            val documentSnapshot = db.collection("usuarios")
+                .document(userId)
+                .get()
+                .await()
+
+            val esArtista = documentSnapshot.getBoolean("esArtista") ?: false
+            Respuesta.Exito(esArtista)
         } catch (e: Exception) {
             Respuesta.Fracaso(e)
         }

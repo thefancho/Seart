@@ -2,9 +2,11 @@ package com.example.proyectointegrado.di
 
 import android.content.Context
 import com.example.proyectointegrado.data.ChatRepositoryImpl
+import com.example.proyectointegrado.data.SolicitudRepositoryImpl
 import com.example.proyectointegrado.data.UserPreferences
 import com.example.proyectointegrado.data.UsuarioRepositoryImpl
 import com.example.proyectointegrado.repository.ChatRepository
+import com.example.proyectointegrado.repository.SolicitudRepository
 import com.example.proyectointegrado.repository.UsuarioRepository
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -47,6 +49,12 @@ class AppModule {
     fun provideChatsRepository(
         db:FirebaseFirestore
     ): ChatRepository = ChatRepositoryImpl(
+        db = db
+    )
+    @Provides
+    fun providesolicitudRepository(
+        db:FirebaseFirestore
+    ): SolicitudRepository = SolicitudRepositoryImpl(
         db = db
     )
 }

@@ -1,5 +1,7 @@
 package com.example.proyectointegrado.ui.pantallas.artistas
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,13 +9,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,11 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import coil3.compose.AsyncImage
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.modelo.Usuario
 import com.example.proyectointegrado.ui.componentes.Carga
@@ -107,10 +116,7 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit, 
         if (estado.cargando) {
             Carga()
         } else {
-            ListaArtistas(estado.artistas,
-                crearChat = { artistaId -> viewModel.crearChatConArtista(artistaId, navegarChat) },
-                navegarPerfil = { artistaId -> navegarPerfil(artistaId) }
-            )
+            ListaArtistas(estado.artistas,navegarPerfil = { artistaId -> navegarPerfil(artistaId) })
         }
     }
 }
@@ -119,32 +125,105 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit, 
 @Composable
 fun ListaArtistas(
     artistas: List<Usuario>,
-    crearChat: (String) -> Unit,
     navegarPerfil: (String) -> Unit
 ) {
     LazyColumn {
         items(artistas) { artista ->
-            ArtistaItem(artista, crearChat,navegarPerfil)
+            ArtistaItem(artista,navegarPerfil)
         }
     }
 }
 
 @Composable
-fun ArtistaItem(artista: Usuario, crearChat: (String) -> Unit,navegarPerfil: (String) -> Unit) {
+fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
+    val imagenFondo = (artista.datosExtras["imagenes"] as? List<String>)?.firstOrNull() ?: ""
+
     Card(
-        modifier = Modifier.fillMaxWidth().padding(8.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+            .clickable { navegarPerfil(artista.id) }, // Hace la tarjeta clicable
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = artista.nombre, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Button(onClick = { crearChat(artista.id) }) {
-                Text(text = "Iniciar chat")
+        Box {
+            // Fondo con imagen del artista (si existe)
+            if (imagenFondo.isNotEmpty()) {
+                AsyncImage(
+                    model = imagenFondo,
+                    contentDescription = "Imagen del artista",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .background(Color.DarkGray) // Fondo sólido si no hay imagen
+                )
             }
-            Button(onClick = { navegarPerfil(artista.id) }) {
-                Text(text = "visitar perfil")
+
+            // Nombre de usuario arriba a la izquierda con fondo oscuro
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), shape = RoundedCornerShape(8.dp))
+                    .padding(8.dp)
+            ) {
+                Text(
+                    text = artista.nombreUsuario,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+            }
+
+            Column(modifier = Modifier.padding(16.dp)) {
+                Spacer(modifier = Modifier.height(180.dp)) // Espacio para la imagen
+
+                // Nueva separación para que el contenido esté a ras
+                Spacer(modifier = Modifier.height(4.dp))
+                // Fila con fondo diferente para mostrar los tags y precios
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.Gray.copy(alpha = 0.8f), shape = RoundedCornerShape(8.dp))
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        artista.tags?.chunked(2)?.forEach { filaTags -> // Agrupa de dos en dos
+                            Row {
+                                filaTags.forEach { tag ->
+                                    Text(
+                                        text = tag,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(end = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(16.dp)) // Espaciado para separar los precios
+
+                    Text(
+                        text = "€${artista.precioMin} - €${artista.precioMax}",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.CenterVertically)
+                    )
+                }
             }
         }
     }
 }
+
+
 
 
 

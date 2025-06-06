@@ -75,6 +75,7 @@ import com.example.proyectointegrado.ui.componentes.ImageDialog
 @Composable
 fun PantallaPerfil(
     navegarSolicitudes: () -> Unit,
+    navegarArtistas: () -> Unit,
     perfilId: String,
     navegarChat: (String) -> Unit,
 ) {
@@ -100,7 +101,12 @@ fun PantallaPerfil(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { if(!estado.editando){navegarSolicitudes()}else{viewModel.editarPerfil()} }) {
+                    IconButton(onClick = {
+                        if(!estado.esDueño){
+                            navegarArtistas()
+                        }else if (!estado.editando){
+                            navegarSolicitudes()
+                        }else{viewModel.editarPerfil()} }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Atrás"
