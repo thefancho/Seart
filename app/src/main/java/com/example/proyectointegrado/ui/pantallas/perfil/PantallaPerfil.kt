@@ -38,11 +38,14 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -57,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,6 +73,7 @@ import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.theme.Purple40
 import com.example.proyectointegrado.ui.theme.PurpleGrey80
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.window.Dialog
 import com.example.proyectointegrado.ui.componentes.ImageDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,6 +129,9 @@ fun PantallaPerfil(
         }else{
             CuerpoDueño(paddingValues,estado,viewModel,navegarChat)
         }
+        if (estado.mostrarFormularioSolicitud) {
+            estado.usuario?.let { FormularioSolicitud (viewModel, it.nombreUsuario) }
+        }
 
     }
 }
@@ -153,7 +161,8 @@ fun CuerpoDueño(
             PerfilHeader(
                 estado= estado,
                 onEditClick = { viewModel.editarPerfil() },
-                onCreateChat = {viewModel.crearChatConArtista(estado.usuario!!.id,navegarChat)}
+                onCreateChat = {viewModel.crearChatConArtista(estado.usuario!!.id,navegarChat)},
+                onEnviarSolicitud = { viewModel.abrirFormularioSolicitud(estado.usuario!!.id) }
             )
             Spacer(modifier = Modifier.height(16.dp))
             if(estado.usuario?.esArtista == true){
@@ -185,98 +194,118 @@ fun PerfilHeader(
     estado:PerfilEstado,
     onEditClick: () -> Unit,
     onCreateChat:() -> Unit,
+    onEnviarSolicitud: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-            .height(IntrinsicSize.Min), // Esto permite que ambas columnas se alineen en altura
-        verticalAlignment = Alignment.CenterVertically
+            .fillMaxHeight(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .weight(4f)
-                .fillMaxHeight(),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                .padding(16.dp)
+                .height(IntrinsicSize.Min), // Esto permite que ambas columnas se alineen en altura
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            AsyncImage(
-                model = estado.imagenTemporal?.toString() ?: estado.usuario?.datosExtras?.get("fotoPerfil") as? String,
-                contentDescription = "Foto de perfil",
+            Column(
                 modifier = Modifier
-                    .size(125.dp)
-                    .clip(CircleShape)
-                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            if (estado.esDueño) {
-                Button(onClick = onEditClick) {
-                    Text(text = "Editar Perfil")
-                }
-            } else {
-                Button(onClick = onCreateChat) {
-                    Text(text = "Abrir Chat")
+                    .weight(4f)
+                    .fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                AsyncImage(
+                    model = estado.imagenTemporal?.toString() ?: estado.usuario?.datosExtras?.get("fotoPerfil") as? String,
+                    contentDescription = "Foto de perfil",
+                    modifier = Modifier
+                        .size(125.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(
+                modifier = Modifier
+                    .weight(6f)
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.Top
+            ) {
+                Text(
+                    text = estado.usuario?.nombre ?: "",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = estado.usuario?.nombreUsuario ?: "",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = estado.usuario?.datosExtras?.get("bio") as? String ?: "Biografía vacía",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                if (estado.usuario?.esArtista == true) {
+                    val openBrowserLauncher =
+                        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+
+                    val link = estado.usuario.datosExtras["link"] as? String ?: "No hay link"
+
+                    if (link != "No hay link") {
+                        Text(
+                            text = link,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                                openBrowserLauncher.launch(intent)
+                            }
+                        )
+                    }else{
+                        Text(
+                            text = "No hay link",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Row {
+                        Text(
+                            text = "${estado.usuario.precioMin ?: ""}€",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "- ${estado.usuario.precioMax ?: ""}€",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(
-            modifier = Modifier
-                .weight(6f)
-                .fillMaxHeight(),
-            verticalArrangement = Arrangement.Top
-        ) {
-            Text(
-                text = estado.usuario?.nombre ?: "",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = estado.usuario?.nombreUsuario ?: "",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = estado.usuario?.datosExtras?.get("bio") as? String ?: "Biografía vacía",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            if (estado.usuario?.esArtista == true) {
-                val openBrowserLauncher =
-                    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
-
-                val link = estado.usuario.datosExtras["link"] as? String ?: "No hay link"
-
-                if (link != "No hay link") {
-                    Text(
-                        text = link,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
-                            openBrowserLauncher.launch(intent)
-                        }
-                    )
-                }else{
-                    Text(
-                        text = "No hay link",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+        if (estado.esDueño) {
+            Button(onClick = onEditClick) {
+                Text(text = "Editar Perfil")
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), // Espaciado más flexible
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = onCreateChat,
+                    modifier = Modifier.weight(1f) // Hace que cada botón ocupe el mismo espacio
+                ) {
+                    Text(text = "Abrir Chat")
                 }
-                Row {
-                    Text(
-                        text = "${estado.usuario.precioMin ?: ""}€",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "- ${estado.usuario.precioMax ?: ""}€",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
+                Button(
+                    onClick = onEnviarSolicitud,
+                    modifier = Modifier.weight(1f) // Ambos botones tendrán el mismo ancho
+                ) {
+                    Text(text = "Enviar Solicitud")
                 }
             }
         }
@@ -455,6 +484,61 @@ fun ColumnEditando(
                     textStyle = MaterialTheme.typography.bodyLarge,
                     label = { Text(text = "Precio máximo") }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun FormularioSolicitud(viewModel: PerfilViewModel,nombre:String) {
+    var descripcion by remember { mutableStateOf("") }
+    var presupuesto by remember { mutableStateOf("") }
+    var errorArtista by remember { mutableStateOf<String?>(null) }
+
+    Dialog(onDismissRequest = { viewModel.cerrarFormulario() }) {
+        Card(
+            modifier = Modifier.padding(16.dp),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Nueva Solicitud", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+
+                OutlinedTextField(
+                    value = nombre,
+                    onValueChange = {},
+                    label = { Text("Nombre de usuario del artista") }
+                )
+
+                OutlinedTextField(
+                    value = descripcion,
+                    onValueChange = { descripcion = it },
+                    label = { Text("Descripción del trabajo") }
+                )
+
+                OutlinedTextField(
+                    value = presupuesto,
+                    onValueChange = { presupuesto = it },
+                    label = { Text("Presupuesto estimado (€)") },
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                )
+
+                errorArtista?.let {
+                    Text(text = it, color = Color.Red, fontSize = 14.sp)
+                }
+
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Button(onClick = { viewModel.cerrarFormulario() }) {
+                        Text("Cancelar")
+                    }
+                    Button(onClick = {
+                        viewModel.obtenerIdArtistaYEnviarSolicitud(nombre, descripcion, presupuesto.toFloatOrNull() ?: 0f) { error ->
+                            errorArtista = error
+                        }
+                    }) {
+                        Text("Enviar")
+                    }
+                }
             }
         }
     }

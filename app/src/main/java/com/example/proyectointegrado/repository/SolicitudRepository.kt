@@ -14,4 +14,6 @@ interface SolicitudRepository {
 
     suspend fun cambiarEstadoSolicitud(solicitudId: String, nuevoEstado: EstadoSolicitud): Respuesta<Unit>
 
+    suspend fun eliminarSolicitud(solicitudId: String): Respuesta<Unit>
+
 }

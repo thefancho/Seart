@@ -60,4 +60,12 @@ class SolicitudRepositoryImpl@Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    override suspend fun eliminarSolicitud(solicitudId: String): Respuesta<Unit>{
+        return try {
+            db.collection("solicitudes").document(solicitudId).delete().await()
+            Respuesta.Exito(Unit) // Indica éxito sin datos específicos
+        } catch (e: Exception) {
+            Respuesta.Fracaso(e)
+        }
+    }
 }

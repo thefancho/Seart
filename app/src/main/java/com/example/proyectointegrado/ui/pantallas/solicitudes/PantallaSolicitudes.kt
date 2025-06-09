@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -121,8 +122,11 @@ fun CuerpoSolicitudesEnviadas(viewModel: SolicitudesViewModel, estado: Solicitud
         } else {
             LazyColumn {
                 items(estado.solicitudesEnviadas) { solicitud ->
-                    SolicitudEnviadaItem(solicitud){ artistaId ->
-                        viewModel.obtenerNombreUsuario(artistaId)
+                    SolicitudEnviadaItem(
+                        solicitud,
+                        viewModel::obtenerNombreUsuario
+                    ) { solicitudId ->
+                        viewModel.eliminarSolicitud(solicitudId)
                     }
                 }
             }
@@ -154,9 +158,12 @@ fun CuerpoSolicitudesRecibidas(viewModel: SolicitudesViewModel, estado: Solicitu
         } else {
             LazyColumn {
                 items(estado.solicitudesRecibidas) { solicitud ->
-                    SolicitudRecibidaItem(solicitud, viewModel::actualizarEstadoSolicitud) { artistaId ->
-                        viewModel.obtenerNombreUsuario(artistaId)
-                    }
+                    SolicitudRecibidaItem(
+                        solicitud = solicitud,
+                        actualizarEstado = { solicitudId, nuevoEstado -> viewModel.actualizarEstadoSolicitud(solicitudId, nuevoEstado) },
+                        obtenerNombreUsuario = { userId -> viewModel.obtenerNombreUsuario(userId) },
+                        eliminarSolicitud = { solicitudId -> viewModel.eliminarSolicitud(solicitudId) }
+                    )
                 }
             }
         }
@@ -166,17 +173,18 @@ fun CuerpoSolicitudesRecibidas(viewModel: SolicitudesViewModel, estado: Solicitu
 @Composable
 fun SolicitudEnviadaItem(
     solicitud: Solicitud,
-    obtenerNombreUsuario: suspend (String) -> String?
+    obtenerNombreUsuario: suspend (String) -> String?,
+    eliminarSolicitud: (String) -> Unit // Nueva función para eliminar solicitudes
 ) {
     var nombreUsuarioArtista by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-
 
     LaunchedEffect(solicitud.artistaId) {
         scope.launch {
             nombreUsuarioArtista = obtenerNombreUsuario(solicitud.artistaId)
         }
     }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -185,7 +193,7 @@ fun SolicitudEnviadaItem(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = "Artista: $nombreUsuarioArtista", fontWeight = FontWeight.Bold)
+            Text(text = "Artista: ${nombreUsuarioArtista ?: solicitud.artistaId}", fontWeight = FontWeight.Bold)
             Text(text = solicitud.descripcion, modifier = Modifier.padding(top = 4.dp))
             Text(text = "Presupuesto: €${solicitud.presupuesto}", color = Color.Gray)
             Spacer(modifier = Modifier.padding(8.dp))
@@ -199,15 +207,39 @@ fun SolicitudEnviadaItem(
                 },
                 fontWeight = FontWeight.Bold
             )
+
+            if (solicitud.estado == EstadoSolicitud.PENDIENTE) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Button(
+                        onClick = { eliminarSolicitud(solicitud.id) },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                    ) {
+                        Text("Eliminar", color = Color.White)
+                    }
+                }
+            }
+            if (solicitud.estado == EstadoSolicitud.RECHAZADA) {
+                Button(
+                    onClick = { eliminarSolicitud(solicitud.id) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    Text("Eliminar", color = Color.White)
+                }
+            }
         }
     }
 }
+
 
 @Composable
 fun SolicitudRecibidaItem(
     solicitud: Solicitud,
     actualizarEstado: (String, EstadoSolicitud) -> Unit,
-    obtenerNombreUsuario: suspend (String) -> String?
+    obtenerNombreUsuario: suspend (String) -> String?,
+    eliminarSolicitud: (String) -> Unit
 ) {
     var nombreUsuarioSolicitante by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -255,6 +287,14 @@ fun SolicitudRecibidaItem(
                     Button(onClick = { actualizarEstado(solicitud.id, EstadoSolicitud.RECHAZADA) }) {
                         Text("Rechazar")
                     }
+                }
+            }
+            if (solicitud.estado == EstadoSolicitud.ACEPTADA) {
+                Button(
+                    onClick = { eliminarSolicitud(solicitud.id) },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                ) {
+                    Text("Finalizar", color = Color.White)
                 }
             }
         }

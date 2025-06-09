@@ -160,6 +160,15 @@ class SolicitudesViewModel @Inject constructor(
             }
         }
     }
+    fun eliminarSolicitud(solicitudId: String) {
+        viewModelScope.launch {
+            when (val respuesta = solicitudRepository.eliminarSolicitud(solicitudId)) {
+                is Respuesta.Exito -> cargarSolicitudesEnviadas()
+                is Respuesta.Fracaso -> Log.e("SolicitudesViewModel", "Error al eliminar solicitud: ${respuesta.e.message}")
+                Respuesta.Cargando -> TODO()
+            }
+        }
+    }
     suspend fun obtenerNombreUsuario(artistaId: String): String? {
         return when (val respuesta = usuarioRepository.getUserUserById(artistaId)) {
             is Respuesta.Exito -> respuesta.dato

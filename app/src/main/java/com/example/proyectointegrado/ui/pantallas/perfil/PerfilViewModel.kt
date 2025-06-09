@@ -6,8 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.data.UserPreferences
+import com.example.proyectointegrado.modelo.EstadoSolicitud
 import com.example.proyectointegrado.modelo.Respuesta
+import com.example.proyectointegrado.modelo.Solicitud
 import com.example.proyectointegrado.repository.ChatRepository
+import com.example.proyectointegrado.repository.SolicitudRepository
 import com.example.proyectointegrado.repository.UsuarioRepository
 import com.google.firebase.storage.FirebaseStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +25,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PerfilViewModel @Inject constructor(
     private val usuarioRepository: UsuarioRepository,
+    private val solicitudRepository: SolicitudRepository,
     private val userPreferences: UserPreferences,
     private val chatrepository: ChatRepository,
     private val storage: FirebaseStorage
@@ -223,9 +227,6 @@ class PerfilViewModel @Inject constructor(
         }
     }
 
-
-
-
     private suspend fun usuarioOcupado(user: String): Boolean {
         val usuarioIdActual = userPreferences.getUserId() ?: return true
 
@@ -300,7 +301,73 @@ class PerfilViewModel @Inject constructor(
         _estado.value = estado.value.copy(imagenSeleccionada = null)
     }
 
+    fun abrirFormularioSolicitud(artistaId: String) {
+        _estado.value = _estado.value.copy(
+            mostrarFormularioSolicitud = true,
+            artistaSeleccionadoId = artistaId
+        )
+    }
+    fun cerrarFormulario() {
+        _estado.value = _estado.value.copy(mostrarFormularioSolicitud = false)
+    }
 
+    fun obtenerIdArtistaYEnviarSolicitud(nombreUsuario: String, descripcion: String, presupuesto: Float, onError: (String?) -> Unit) {
+        viewModelScope.launch {
+            if (nombreUsuario.isEmpty()) {
+                onError("Debes ingresar un nombre de usuario válido.")
+                return@launch
+            }
+
+            when (val respuesta = usuarioRepository.getUserIdByUserName(nombreUsuario)) {
+                is Respuesta.Exito -> {
+                    val artistaId = respuesta.dato
+
+                    if (artistaId == null) {
+                        onError("No se encontró el artista con ese nombre de usuario.")
+                        return@launch
+                    }
+
+                    enviarNuevaSolicitud(artistaId, descripcion, presupuesto)
+                    cerrarFormulario()
+                    onError(null) // Limpia cualquier mensaje de error previo
+                }
+                is Respuesta.Fracaso -> {
+                    onError("Error al buscar el artista. Intenta de nuevo.")
+                }
+
+                Respuesta.Cargando -> TODO()
+            }
+        }
+    }
+    private fun enviarNuevaSolicitud(artistaId: String, descripcion: String, presupuesto: Float) {
+        viewModelScope.launch {
+            val idUsuarioActual = userPreferences.getUserId()
+
+            if (idUsuarioActual != null) {
+                if (idUsuarioActual.isEmpty()) {
+                    Log.e("SolicitudesViewModel", "Error: ID de usuario no encontrado")
+                    return@launch
+                }
+                val nuevaSolicitud = Solicitud(
+                    id = "",
+                    artistaId = artistaId,
+                    solicitanteId = idUsuarioActual,
+                    descripcion = descripcion,
+                    presupuesto = presupuesto,
+                    estado = EstadoSolicitud.PENDIENTE,
+                    fechaCreacion = System.currentTimeMillis()
+                )
+                when (val respuesta = solicitudRepository.enviarSolicitud(nuevaSolicitud)) {
+                    is Respuesta.Exito -> {
+                    }
+                    is Respuesta.Fracaso -> {
+                        Log.e("SolicitudesViewModel", "Error al enviar solicitud: ${respuesta.e.message}")
+                    }
+                    Respuesta.Cargando -> {}
+                }
+            }
+        }
+    }
 
 
 }

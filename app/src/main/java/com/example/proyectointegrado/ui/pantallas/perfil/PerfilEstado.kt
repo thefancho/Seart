@@ -11,6 +11,8 @@ data class PerfilEstado(
     val editando: Boolean = false,
     @StringRes val errorMessage: Int? = null,
     val imagenTemporal: Uri? = null,
-    val imagenSeleccionada: String? = null
+    val imagenSeleccionada: String? = null,
+    val mostrarFormularioSolicitud: Boolean = false,
+    val artistaSeleccionadoId: String? = null
 
     )
