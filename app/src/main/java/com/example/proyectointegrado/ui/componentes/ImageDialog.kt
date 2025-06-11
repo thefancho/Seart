@@ -25,6 +25,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.proyectointegrado.ui.theme.onTertiaryContainerLight
+import com.example.proyectointegrado.ui.theme.tertiaryContainerLight
 
 
 @Composable
@@ -48,12 +50,12 @@ fun ImageDialog(imagenUrl: String?, onCerrar: () -> Unit, onEliminar: () -> Unit
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
                                 .size(48.dp)
-                                .background(Color.Red, shape = CircleShape)
+                                .background(tertiaryContainerLight, shape = CircleShape)
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Eliminar",
-                                tint = Color.White
+                                tint = onTertiaryContainerLight
                             )
                         }
                     }

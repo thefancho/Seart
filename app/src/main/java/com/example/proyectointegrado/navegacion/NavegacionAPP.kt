@@ -40,7 +40,8 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
                 navegarLogin = {navHostController.navigate(route = PantallasApp.PantallaLogin.ruta)},
                 navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
                 navegarArtistas = { navHostController.navigate(route = PantallasApp.PantallaArtistas.ruta) },
-                navegarPerfil = { perfilId -> navHostController.navigate(route = PantallasApp.PantallaPerfil.crearRuta(perfilId)) }
+                navegarPerfil = { perfilId -> navHostController.navigate(route = PantallasApp.PantallaPerfil.crearRuta(perfilId)) },
+                navegarChat = { chatId -> navHostController.navigate(route = PantallasApp.PantallaChat.crearRuta(chatId)) }
             )
         }
         composable(route = PantallasApp.PantallaArtistas.ruta ) {

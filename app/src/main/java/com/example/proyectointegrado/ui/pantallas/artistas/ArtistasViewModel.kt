@@ -18,7 +18,6 @@ import javax.inject.Inject
 @HiltViewModel
 class ArtistasViewModel @Inject constructor(
     private val usuarioRepository: UsuarioRepository,
-    private val chatrepository: ChatRepository,
     private val userPreferences: UserPreferences
 ) : ViewModel() {
 
@@ -71,19 +70,5 @@ class ArtistasViewModel @Inject constructor(
                 _estado.value = _estado.value.copy(cargando = false)
             }
         }
-    }
-
-    fun crearChatConArtista(artistaId: String, onNavigateToChat: (String) -> Unit) {
-        viewModelScope.launch {
-            val userId = userPreferences.getUserId() ?: return@launch // ✅ Obtiene el User ID actual
-
-            val respuesta = chatrepository.createChatIfNotExists(userId, artistaId)
-            if (respuesta is Respuesta.Exito && respuesta.dato != null) {
-                onNavigateToChat(respuesta.dato) // 🔥 Navegar al chat con el ID obtenido
-            } else {
-                Log.e("ArtistasViewModel", "Error al crear o encontrar el chat")
-            }
-        }
-
     }
 }

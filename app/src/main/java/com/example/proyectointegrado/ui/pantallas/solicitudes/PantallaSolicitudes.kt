@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
@@ -50,9 +51,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.Dialog
+import com.example.proyectointegrado.ui.theme.onPrimaryLight
+import com.example.proyectointegrado.ui.theme.onSecondaryContainerLight
+import com.example.proyectointegrado.ui.theme.onTertiaryContainerLight
 import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryLight
+import com.example.proyectointegrado.ui.theme.primaryLightMediumContrast
 import com.example.proyectointegrado.ui.theme.secondaryContainerLight
+import com.example.proyectointegrado.ui.theme.secondaryLight
 import com.example.proyectointegrado.ui.theme.tertiaryContainerLight
+import com.example.proyectointegrado.ui.theme.tertiaryLight
 import kotlinx.coroutines.launch
 
 
@@ -61,6 +69,7 @@ fun PantallaSolicitudes(
     navegarLogin: () -> Unit,
     navegarSolicitudes: () -> Unit,
     navegarArtistas: () -> Unit,
+    navegarChat: (String) -> Unit,
     navegarPerfil: (String) -> Unit
 ) {
     val viewModel:SolicitudesViewModel = hiltViewModel()
@@ -100,8 +109,8 @@ fun PantallaSolicitudes(
             }else{
                 when (estado.pestañaSeleccionada) {
 
-                    0 -> CuerpoSolicitudesEnviadas(viewModel, estado)
-                    1 -> CuerpoSolicitudesRecibidas(viewModel, estado)
+                    0 -> CuerpoSolicitudesEnviadas(viewModel, estado,navegarChat)
+                    1 -> CuerpoSolicitudesRecibidas(viewModel, estado,navegarChat)
                 }
                 if (estado.mostrarFormulario) {
                     FormularioSolicitud(viewModel)
@@ -112,7 +121,11 @@ fun PantallaSolicitudes(
 }
 
 @Composable
-fun CuerpoSolicitudesEnviadas(viewModel: SolicitudesViewModel, estado: SolicitudEstado) {
+fun CuerpoSolicitudesEnviadas(
+    viewModel: SolicitudesViewModel,
+    estado: SolicitudEstado,
+    navegarChat: (String) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         if (estado.solicitudesEnviadas.isEmpty()) {
             Text(
@@ -126,11 +139,12 @@ fun CuerpoSolicitudesEnviadas(viewModel: SolicitudesViewModel, estado: Solicitud
             LazyColumn {
                 items(estado.solicitudesEnviadas) { solicitud ->
                     SolicitudEnviadaItem(
-                        solicitud,
-                        viewModel::obtenerNombreUsuario
-                    ) { solicitudId ->
-                        viewModel.eliminarSolicitud(solicitudId)
-                    }
+                        solicitud = solicitud,
+                        obtenerNombreUsuario = { userId -> viewModel.obtenerNombreUsuario(userId) },
+                        eliminarSolicitud = { solicitudId -> viewModel.eliminarSolicitud(solicitudId) },
+                        crearChatConArtista = viewModel::crearChatConArtista,
+                        navegarChat = navegarChat,
+                    ) 
                 }
             }
         }
@@ -147,7 +161,11 @@ fun CuerpoSolicitudesEnviadas(viewModel: SolicitudesViewModel, estado: Solicitud
 }
 
 @Composable
-fun CuerpoSolicitudesRecibidas(viewModel: SolicitudesViewModel, estado: SolicitudEstado) {
+fun CuerpoSolicitudesRecibidas(
+    viewModel: SolicitudesViewModel,
+    estado: SolicitudEstado,
+    navegarChat: (String) -> Unit
+) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
 
         if (estado.solicitudesRecibidas.isEmpty()) {
@@ -165,7 +183,10 @@ fun CuerpoSolicitudesRecibidas(viewModel: SolicitudesViewModel, estado: Solicitu
                         solicitud = solicitud,
                         actualizarEstado = { solicitudId, nuevoEstado -> viewModel.actualizarEstadoSolicitud(solicitudId, nuevoEstado) },
                         obtenerNombreUsuario = { userId -> viewModel.obtenerNombreUsuario(userId) },
-                        eliminarSolicitud = { solicitudId -> viewModel.eliminarSolicitud(solicitudId) }
+                        eliminarSolicitud = { solicitudId -> viewModel.eliminarSolicitud(solicitudId) },
+                        crearChatConUsuario = viewModel::crearChatConUsuario,
+                        navegarChat = navegarChat,
+
                     )
                 }
             }
@@ -177,7 +198,9 @@ fun CuerpoSolicitudesRecibidas(viewModel: SolicitudesViewModel, estado: Solicitu
 fun SolicitudEnviadaItem(
     solicitud: Solicitud,
     obtenerNombreUsuario: suspend (String) -> String?,
-    eliminarSolicitud: (String) -> Unit // Nueva función para eliminar solicitudes
+    eliminarSolicitud: (String) -> Unit,
+    crearChatConArtista: (String, (String) -> Unit) -> Unit,
+    navegarChat: (String) -> Unit
 ) {
     var nombreUsuarioArtista by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -193,12 +216,15 @@ fun SolicitudEnviadaItem(
             .fillMaxWidth()
             .padding(8.dp),
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = primaryLight
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = "Artista: ${nombreUsuarioArtista ?: solicitud.artistaId}", fontWeight = FontWeight.Bold)
             Text(text = solicitud.descripcion, modifier = Modifier.padding(top = 4.dp))
-            Text(text = "Presupuesto: €${solicitud.presupuesto}", color = Color.Gray)
+            Text(text = "Presupuesto: €${solicitud.presupuesto}", color = onPrimaryLight)
             Spacer(modifier = Modifier.padding(8.dp))
 
             Text(
@@ -211,25 +237,30 @@ fun SolicitudEnviadaItem(
                 fontWeight = FontWeight.Bold
             )
 
-            if (solicitud.estado == EstadoSolicitud.PENDIENTE) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Button(
-                        onClick = { eliminarSolicitud(solicitud.id) },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                    ) {
-                        Text("Eliminar", color = Color.White)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                when (solicitud.estado) {
+                    EstadoSolicitud.PENDIENTE, EstadoSolicitud.RECHAZADA -> {
+                        Button(
+                            onClick = { eliminarSolicitud(solicitud.id) },
+                            colors = ButtonDefaults.buttonColors(containerColor = tertiaryContainerLight)
+                        ) {
+                            Text(
+                                "Eliminar",
+                                color = onTertiaryContainerLight
+                            )
+                        }
                     }
-                }
-            }
-            if (solicitud.estado == EstadoSolicitud.RECHAZADA) {
-                Button(
-                    onClick = { eliminarSolicitud(solicitud.id) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                ) {
-                    Text("Eliminar", color = Color.White)
+                    EstadoSolicitud.ACEPTADA -> {
+                        Button(
+                            onClick = { crearChatConArtista(solicitud.artistaId, navegarChat)},
+                            colors = ButtonDefaults.buttonColors(containerColor = secondaryContainerLight)
+                        ) {
+                            Text("Contactar", color = onSecondaryContainerLight)
+                        }
+                    }
                 }
             }
         }
@@ -242,7 +273,9 @@ fun SolicitudRecibidaItem(
     solicitud: Solicitud,
     actualizarEstado: (String, EstadoSolicitud) -> Unit,
     obtenerNombreUsuario: suspend (String) -> String?,
-    eliminarSolicitud: (String) -> Unit
+    eliminarSolicitud: (String) -> Unit,
+    crearChatConUsuario: (String, (String) -> Unit) -> Unit,
+    navegarChat: (String) -> Unit
 ) {
     var nombreUsuarioSolicitante by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -258,7 +291,10 @@ fun SolicitudRecibidaItem(
             .fillMaxWidth()
             .padding(8.dp),
         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = primaryLight
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -266,7 +302,7 @@ fun SolicitudRecibidaItem(
                 fontWeight = FontWeight.Bold
             )
             Text(text = solicitud.descripcion, modifier = Modifier.padding(top = 4.dp))
-            Text(text = "Presupuesto: €${solicitud.presupuesto}", color = Color.Gray)
+            Text(text = "Presupuesto: €${solicitud.presupuesto}", color = secondaryLight)
             Spacer(modifier = Modifier.padding(8.dp))
 
             Text(
@@ -284,20 +320,37 @@ fun SolicitudRecibidaItem(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Button(onClick = { actualizarEstado(solicitud.id, EstadoSolicitud.ACEPTADA) }) {
-                        Text("Aceptar")
+                    Button(
+                        onClick = { actualizarEstado(solicitud.id, EstadoSolicitud.ACEPTADA)},
+                        colors = ButtonDefaults.buttonColors(containerColor = secondaryContainerLight)
+                        ) {
+                        Text("Aceptar", color = onSecondaryContainerLight)
                     }
-                    Button(onClick = { actualizarEstado(solicitud.id, EstadoSolicitud.RECHAZADA) }) {
-                        Text("Rechazar")
+                    Button(
+                        onClick = { actualizarEstado(solicitud.id, EstadoSolicitud.RECHAZADA)},
+                        colors = ButtonDefaults.buttonColors(containerColor = secondaryContainerLight)
+                    ) {
+                        Text("Rechazar", color = onSecondaryContainerLight)
                     }
                 }
             }
             if (solicitud.estado == EstadoSolicitud.ACEPTADA) {
-                Button(
-                    onClick = { eliminarSolicitud(solicitud.id) },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Text("Finalizar", color = Color.White)
+                    Button(
+                        onClick = { crearChatConUsuario(solicitud.solicitanteId, navegarChat) },
+                        colors = ButtonDefaults.buttonColors(containerColor = secondaryContainerLight)
+                    ) {
+                        Text("Contactar", color = onSecondaryContainerLight)
+                    }
+                    Button(
+                        onClick = { eliminarSolicitud(solicitud.id) },
+                        colors = ButtonDefaults.buttonColors(containerColor = tertiaryContainerLight)
+                    ) {
+                        Text("Finalizar", color = onTertiaryContainerLight)
+                    }
                 }
             }
         }

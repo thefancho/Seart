@@ -7,6 +7,7 @@ import com.example.proyectointegrado.data.UserPreferences
 import com.example.proyectointegrado.modelo.EstadoSolicitud
 import com.example.proyectointegrado.modelo.Respuesta
 import com.example.proyectointegrado.modelo.Solicitud
+import com.example.proyectointegrado.repository.ChatRepository
 import com.example.proyectointegrado.repository.SolicitudRepository
 import com.example.proyectointegrado.repository.UsuarioRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,6 +21,7 @@ import javax.inject.Inject
 class SolicitudesViewModel @Inject constructor(
     private val solicitudRepository: SolicitudRepository,
     private val usuarioRepository: UsuarioRepository,
+    private val chatrepository: ChatRepository,
     private val userPreferences: UserPreferences
 ) : ViewModel() {
 
@@ -186,5 +188,31 @@ class SolicitudesViewModel @Inject constructor(
     }
     fun cerrarFormulario() {
         _estado.value = _estado.value.copy(mostrarFormulario = false)
+    }
+    fun crearChatConArtista(artistaId: String, onNavigateToChat: (String) -> Unit) {
+        viewModelScope.launch {
+            val userId = userPreferences.getUserId() ?: return@launch
+
+            val respuesta = chatrepository.createChatIfNotExists(userId, artistaId)
+            if (respuesta is Respuesta.Exito && respuesta.dato != null) {
+                onNavigateToChat(respuesta.dato)
+            } else {
+                Log.e("ArtistasViewModel", "Error al crear o encontrar el chat")
+            }
+        }
+
+    }
+    fun crearChatConUsuario(userId: String, onNavigateToChat: (String) -> Unit) {
+        viewModelScope.launch {
+            val artistaId = userPreferences.getUserId() ?: return@launch
+
+            val respuesta = chatrepository.createChatIfNotExists(userId, artistaId)
+            if (respuesta is Respuesta.Exito && respuesta.dato != null) {
+                onNavigateToChat(respuesta.dato)
+            } else {
+                Log.e("ArtistasViewModel", "Error al crear o encontrar el chat")
+            }
+        }
+
     }
 }

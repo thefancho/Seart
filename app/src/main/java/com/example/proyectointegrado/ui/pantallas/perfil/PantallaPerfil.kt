@@ -61,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -217,6 +218,7 @@ fun PerfilHeader(
                 AsyncImage(
                     model = estado.imagenTemporal?.toString() ?: estado.usuario?.datosExtras?.get("fotoPerfil") as? String,
                     contentDescription = "Foto de perfil",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(125.dp)
                         .clip(CircleShape)
@@ -333,12 +335,18 @@ fun GaleriaImagenes(imagenes: List<String>?, onImagenSeleccionada: (String) -> U
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(imagenes) { imagenUrl ->
-                    Box {
+                    Box(
+                        modifier = Modifier
+                            .size(150.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    ) {
                         AsyncImage(
                             model = imagenUrl,
                             contentDescription = "Imagen de galería",
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .fillMaxSize()
                                 .aspectRatio(1f)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { onImagenSeleccionada(imagenUrl) }
