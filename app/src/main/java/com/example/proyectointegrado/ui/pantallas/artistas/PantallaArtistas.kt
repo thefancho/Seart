@@ -55,6 +55,10 @@ import com.example.proyectointegrado.modelo.Usuario
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.NavBar
 import com.example.proyectointegrado.ui.componentes.topBar.TopBar
+import com.example.proyectointegrado.ui.theme.onSecondaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryLight
+import com.example.proyectointegrado.ui.theme.secondaryContainerLight
 import com.example.proyectointegrado.ui.theme.tertiaryContainerLight
 
 
@@ -194,7 +198,10 @@ fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
             .padding(8.dp)
             .clickable { navegarPerfil(artista.id) }, // Hace la tarjeta clicable
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = primaryLight
+        )
     ) {
         Box {
 
@@ -208,11 +215,13 @@ fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
                     contentScale = ContentScale.Crop
                 )
             } else {
-                Box(
+                AsyncImage(
+                    model = R.drawable.por_defecto,
+                    contentDescription = "Imagen del artista",
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp)
-                        .background(Color.DarkGray)
+                        .height(200.dp),
+                    contentScale = ContentScale.Crop
                 )
             }
 
@@ -221,12 +230,12 @@ fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(8.dp)
-                    .background(Color.Black.copy(alpha = 0.6f), shape = RoundedCornerShape(8.dp))
+                    .background(secondaryContainerLight, shape = RoundedCornerShape(8.dp))
                     .padding(8.dp)
             ) {
                 Text(
                     text = artista.nombreUsuario,
-                    color = Color.White,
+                    color = onSecondaryContainerLight,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
@@ -235,18 +244,18 @@ fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Spacer(modifier = Modifier.height(180.dp)) // Espacio para la imagen
 
-                // Nueva separación para que el contenido esté a ras
+
                 Spacer(modifier = Modifier.height(4.dp))
-                // Fila con fondo diferente para mostrar los tags y precios
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color.Gray.copy(alpha = 0.8f), shape = RoundedCornerShape(8.dp))
+                        .background(primaryContainerLight, shape = RoundedCornerShape(8.dp))
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        artista.tags?.chunked(2)?.forEach { filaTags -> // Agrupa de dos en dos
+                        artista.tags?.chunked(1)?.forEach { filaTags -> // Agrupa de dos en dos
                             Row {
                                 filaTags.forEach { tag ->
                                     Text(

@@ -34,6 +34,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.proyectointegrado.ui.theme.onPrimaryContainerLight
+import com.example.proyectointegrado.ui.theme.onSecondaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.secondaryContainerLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,7 +106,7 @@ fun CuerpoChat( viewModel: ChatViewModel, modifier: Modifier = Modifier) {
                 Box(
                     modifier = Modifier
                         .background(
-                            color = if (mensaje.emisorId == userIdActual) Color.Blue else Color.Gray,
+                            color = if (mensaje.emisorId == userIdActual) primaryContainerLight else secondaryContainerLight,
                             shape = RoundedCornerShape(12.dp)
                         )
                         .padding(12.dp)
@@ -110,7 +114,7 @@ fun CuerpoChat( viewModel: ChatViewModel, modifier: Modifier = Modifier) {
                     Text(
                         text = mensaje.texto,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White
+                        color = if (mensaje.emisorId == userIdActual) onPrimaryContainerLight else onSecondaryContainerLight,
                     )
                 }
             }

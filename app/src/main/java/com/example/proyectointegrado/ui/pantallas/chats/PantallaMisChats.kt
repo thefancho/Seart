@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,6 +39,9 @@ import com.example.proyectointegrado.modelo.Chat
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.Titulo
 import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
+import com.example.proyectointegrado.ui.theme.onPrimaryLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,7 +97,10 @@ fun CuerpoMisChats(viewModel: MisChatsViewModel, navegarChat: (String) -> Unit) 
         }else if (estado.misChats.isEmpty()) {
             Titulo("Todavía no tienes chats", null)
         }else {
-            ChatsList(chats = estado.misChats, onChatSelected = navegarChat)
+            ChatsList(
+                chats = estado.misChats,
+                onChatSelected = navegarChat,
+                )
         }
 
     }
@@ -111,10 +118,20 @@ fun ChatsList(chats: List<Chat>, onChatSelected: (String) -> Unit) {
 
 @Composable
 fun ChatItem(chat: Chat, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().padding(8.dp).clickable { onClick() }) {
+    val otroParticipante = chat.participantes.firstOrNull() ?: "Usuario desconocido"
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp)
+            .clickable { onClick()},
+        colors = CardDefaults.cardColors(
+            containerColor = primaryLight
+        )
+        ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = "Chat con ${chat.participantes.joinToString()}", fontWeight = FontWeight.Bold)
-            Text(text = chat.ultimoMensaje, color = Color.Gray)
+            Text(text = "Chat con $otroParticipante",color = onPrimaryLight, fontWeight = FontWeight.Bold)
+            Text(text = chat.ultimoMensaje, color = primaryContainerLight)
         }
     }
 }
