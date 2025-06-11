@@ -6,6 +6,6 @@ import com.example.proyectointegrado.modelo.Usuario
 data class ArtistasEstado(
     val artistas: List<Usuario> = emptyList(),
     val cargando: Boolean = false,
-    val tipoBusqueda:String = "",
+    val tipoBusqueda:String = "Usuario",
     val estadoBusqueda:String = "",
 )

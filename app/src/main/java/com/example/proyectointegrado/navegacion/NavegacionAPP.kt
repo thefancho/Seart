@@ -49,7 +49,6 @@ fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPre
                 navegarSolicitudes = { navHostController.navigate(route = PantallasApp.PantallaSolicitudes.ruta) },
                 navegarArtistas = { navHostController.navigate(route = PantallasApp.PantallaArtistas.ruta) },
                 navegarMisChats = { navHostController.navigate(route = PantallasApp.PantallaMisChats.ruta) },
-                navegarChat = { chatId -> navHostController.navigate(route = PantallasApp.PantallaChat.crearRuta(chatId)) },
                 navegarPerfil = { perfilId -> navHostController.navigate(route = PantallasApp.PantallaPerfil.crearRuta(perfilId)) }
             )
         }

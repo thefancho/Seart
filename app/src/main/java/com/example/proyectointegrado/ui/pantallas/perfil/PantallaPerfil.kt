@@ -70,11 +70,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.componentes.Carga
-import com.example.proyectointegrado.ui.theme.Purple40
-import com.example.proyectointegrado.ui.theme.PurpleGrey80
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.Dialog
 import com.example.proyectointegrado.ui.componentes.ImageDialog
+import com.example.proyectointegrado.ui.theme.onPrimaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -357,10 +357,10 @@ fun BtnGuardar(btnGuardarOnClick: () -> Unit) {
         onClick = {btnGuardarOnClick()},
         modifier = Modifier
             .height(48.dp),
-        colors = ButtonDefaults.buttonColors(containerColor= Purple40),
+        colors = ButtonDefaults.buttonColors(containerColor= primaryContainerLight),
     ) { Text(
         text = stringResource(R.string.btn_Guardar),
-        color = PurpleGrey80
+        color = onPrimaryContainerLight
     )
     }
 }

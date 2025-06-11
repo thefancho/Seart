@@ -49,11 +49,11 @@ import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.RegistroDialogo
 import com.example.proyectointegrado.ui.componentes.Titulo
-import com.example.proyectointegrado.ui.theme.ErrorColor
-import com.example.proyectointegrado.ui.theme.Purple40
-import com.example.proyectointegrado.ui.theme.Purple80
-import com.example.proyectointegrado.ui.theme.PurpleGrey40
-import com.example.proyectointegrado.ui.theme.PurpleGrey80
+import com.example.proyectointegrado.ui.theme.errorLight
+import com.example.proyectointegrado.ui.theme.onPrimaryContainerLight
+import com.example.proyectointegrado.ui.theme.onSecondaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.secondaryContainerLight
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -222,7 +222,7 @@ fun CampoUsuario(usuario: MutableState<String>,intentosRegistro: Int, errorMessa
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }else if(errorMessage==R.string.error_usuario_ocupado) {
@@ -230,7 +230,7 @@ fun CampoUsuario(usuario: MutableState<String>,intentosRegistro: Int, errorMessa
                 Text(
                     text = stringResource(errorMessage),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }
@@ -252,7 +252,7 @@ fun CampoNombre(nombre: MutableState<String>,intentosRegistro: Int) {
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }
@@ -274,7 +274,7 @@ fun CampoEmail(email: MutableState<String>,intentosRegistro: Int, errorMessage: 
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }else if(errorMessage==R.string.error_usuario_ya_existe) {
@@ -282,7 +282,7 @@ fun CampoEmail(email: MutableState<String>,intentosRegistro: Int, errorMessage: 
                 Text(
                     text = stringResource(errorMessage),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }
@@ -304,7 +304,7 @@ fun CampoPassword(password: MutableState<String>,intentosRegistro: Int, errorMes
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }else if(errorMessage==R.string.error_password_invalida) {
@@ -312,7 +312,7 @@ fun CampoPassword(password: MutableState<String>,intentosRegistro: Int, errorMes
                 Text(
                     text = stringResource(errorMessage),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }
@@ -334,7 +334,7 @@ fun CampoCheckPassword(checkPassword: MutableState<String>,intentosRegistro: Int
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }else if(errorMessage==R.string.error_password_no_coincide) {
@@ -342,7 +342,7 @@ fun CampoCheckPassword(checkPassword: MutableState<String>,intentosRegistro: Int
                 Text(
                     text = stringResource(errorMessage),
                     style = MaterialTheme.typography.titleMedium,
-                    color = ErrorColor
+                    color = errorLight
                 )
             }
         }
@@ -357,10 +357,10 @@ fun BtnRegistrar(btnRegistrarOnClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
-        colors = ButtonDefaults.buttonColors(containerColor= Purple40),
+        colors = ButtonDefaults.buttonColors(containerColor= secondaryContainerLight),
     ) { Text(
         text = stringResource(R.string.btn_Registrar),
-        color = PurpleGrey80
+        color = onSecondaryContainerLight
     )
     }
 }
@@ -376,21 +376,21 @@ fun SwArtista(esArtista: Boolean,onCheckedChange: () -> Unit) {
     ) {
         Text(
             text = "¿Eres Artista?",
-            color = PurpleGrey40
+            color = onPrimaryContainerLight
         )
         Spacer(Modifier.padding(16.dp))
         Switch(
             checked = esArtista,
             onCheckedChange = { onCheckedChange() },
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Purple80
+                checkedThumbColor = primaryContainerLight
             ),
             thumbContent = {
                 if (esArtista) {
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = "Activado",
-                        tint = PurpleGrey40// Color del check
+                        tint = onPrimaryContainerLight
                     )
                 }
             }
@@ -416,7 +416,7 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
                     Text(
                         text = stringResource(R.string.error_vacio),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }else if(errorMessage==R.string.error_precio_no_numerico) {
@@ -424,7 +424,7 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
                     Text(
                         text = stringResource(errorMessage),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }else if(errorMessage==R.string.error_precio_invalido) {
@@ -432,7 +432,7 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
                     Text(
                         text = stringResource(errorMessage),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }
@@ -452,7 +452,7 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
                     Text(
                         text = stringResource(R.string.error_vacio),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }else if(errorMessage==R.string.error_precio_no_numerico) {
@@ -460,7 +460,7 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
                     Text(
                         text = stringResource(errorMessage),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }else if(errorMessage==R.string.error_precio_invalido) {
@@ -468,7 +468,7 @@ fun CampoRangoPrecios(precioMin: MutableState<String>, precioMax: MutableState<S
                     Text(
                         text = stringResource(errorMessage),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }
@@ -494,7 +494,7 @@ fun CampoTags(tags: List<String>, onTagAdded: (String) -> Unit, onTagRemoved: (S
                     Text(
                         text = stringResource(errorMessage),
                         style = MaterialTheme.typography.titleMedium,
-                        color = ErrorColor
+                        color = errorLight
                     )
                 }
             }

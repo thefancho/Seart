@@ -145,12 +145,12 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-    override suspend fun getArtistasPorNombre(nombre: String, excluirId: String): Respuesta<List<Usuario>> {
+    override suspend fun getArtistasPorUser(nombre: String, excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
                 .whereEqualTo("esArtista", true)
-                .whereGreaterThanOrEqualTo("nombre", nombre)
-                .whereLessThanOrEqualTo("nombre", nombre + "\uf8ff") // Búsqueda textual en Firebase
+                .whereGreaterThanOrEqualTo("nombreUsuario", nombre)
+                .whereLessThanOrEqualTo("nombreUsuario", nombre + "\uf8ff") // Búsqueda textual en Firebase
                 .get()
                 .await()
 

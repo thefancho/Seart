@@ -45,7 +45,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.Titulo
-import com.example.proyectointegrado.ui.theme.Purple40
+import com.example.proyectointegrado.ui.theme.errorLight
+import com.example.proyectointegrado.ui.theme.onPrimaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.tertiaryContainerLight
 import dagger.hilt.android.internal.Contexts.getApplication
 import kotlinx.coroutines.launch
 
@@ -157,10 +160,10 @@ fun BtnLogin(btnLoginOnClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp),
-        colors = ButtonDefaults.buttonColors(containerColor= Purple40),//todo cambiar a color contenedor boton
+        colors = ButtonDefaults.buttonColors(containerColor= primaryContainerLight),//todo cambiar a color contenedor boton
     ) { Text(
         text = stringResource(R.string.btn_login),
-        color = Purple40 //todo cambiar a color texto boton
+        color = onPrimaryContainerLight//todo cambiar a color texto boton
     )
     }
 }
@@ -176,7 +179,7 @@ fun LinkRegistro(navegarRegistro: () -> Unit) {
         Text(
             text = stringResource(R.string.t_registrar),
             style = MaterialTheme.typography.titleMedium,
-            color = Purple40, //todo cambiar a color link
+            color = tertiaryContainerLight,
             modifier = Modifier.clickable {navegarRegistro()}
         )
     }
@@ -190,7 +193,7 @@ fun ErrorEmail(email : String, intentosLogin: Int, emailValido: Boolean) {
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Purple40 //todo cambiar a color error
+                    color = errorLight //todo cambiar a color error
                 )
             }
         }else if(!emailValido){
@@ -198,7 +201,7 @@ fun ErrorEmail(email : String, intentosLogin: Int, emailValido: Boolean) {
                 Text(
                     text = stringResource(R.string.error_email_invalido),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Purple40 //todo cambiar a color error
+                    color = errorLight //todo cambiar a color error
                 )
             }
         }
@@ -213,7 +216,7 @@ fun ErrorPassword(password : String,intentosLogin: Int, passwordValida: Boolean)
                 Text(
                     text = stringResource(R.string.error_vacio),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Purple40 //todo cambiar a color error
+                    color = errorLight //todo cambiar a color error
                 )
             }
         }else if(!passwordValida){
@@ -221,7 +224,7 @@ fun ErrorPassword(password : String,intentosLogin: Int, passwordValida: Boolean)
                 Text(
                     text = stringResource(R.string.error_password_invalida),
                     style = MaterialTheme.typography.titleMedium,
-                    color = Purple40 //todo cambiar a color error
+                    color = errorLight //todo cambiar a color error
                 )
             }
         }

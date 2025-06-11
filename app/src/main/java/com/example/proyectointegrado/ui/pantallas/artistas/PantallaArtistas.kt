@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -25,7 +28,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -49,6 +55,7 @@ import com.example.proyectointegrado.modelo.Usuario
 import com.example.proyectointegrado.ui.componentes.Carga
 import com.example.proyectointegrado.ui.componentes.NavBar
 import com.example.proyectointegrado.ui.componentes.topBar.TopBar
+import com.example.proyectointegrado.ui.theme.tertiaryContainerLight
 
 
 @Composable
@@ -57,7 +64,6 @@ fun PantallaArtistas(
     navegarSolicitudes: () -> Unit,
     navegarArtistas: () -> Unit,
     navegarMisChats: () -> Unit,
-    navegarChat: (String) -> Unit,
     navegarPerfil: (String) -> Unit
 ) {
     val viewModel: ArtistasViewModel = hiltViewModel()
@@ -67,14 +73,14 @@ fun PantallaArtistas(
         bottomBar = { NavBar(navegarSolicitudes,navegarArtistas,3) }
     ) {
         Column(modifier = Modifier.padding(it)) {
-            CuerpoArtistas(viewModel, navegarChat, navegarPerfil)
+            CuerpoArtistas(viewModel,navegarPerfil)
         }
     }
 }
 
 
 @Composable
-fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit, navegarPerfil: (String) -> Unit) {
+fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarPerfil: (String) -> Unit) {
     val estado by viewModel.estado.collectAsState()
 
     Column(
@@ -82,36 +88,14 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit, 
         verticalArrangement = Arrangement.Top,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextField(
-                value = estado.estadoBusqueda,
-                onValueChange = { viewModel.actualizarBusqueda(it) },
-                label = { Text("Buscar artista") },
-                modifier = Modifier.weight(1f) // ✅ Ocupa el espacio disponible
-            )
-
-            IconButton(onClick = { viewModel.ejecutarBusqueda() }) {
-                Icon(imageVector = Icons.Default.Search, contentDescription = "Buscar")
-            }
-        }
-
-        var expanded by remember { mutableStateOf(false) }
-        Box(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
-            Button(onClick = { expanded = true }) {
-                Text(estado.tipoBusqueda)
-            }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                listOf("Nombre", "Tags", "Presupuesto").forEach { tipo ->
-                    DropdownMenuItem(
-                        onClick = {
-                            viewModel.actualizarTipoBusqueda(tipo)
-                            expanded = false
-                        },
-                        text = { Text(tipo) },
-                    )
-                }
-            }
-        }
+        BarraBusqueda(
+            estadoBusqueda = estado.estadoBusqueda,
+            actualizarBusqueda = { viewModel.actualizarBusqueda(it) },
+            ejecutarBusqueda = { viewModel.ejecutarBusqueda() },
+            tipoBusqueda = estado.tipoBusqueda,
+            actualizarTipoBusqueda = { viewModel.actualizarTipoBusqueda(it) }
+        )
+        Spacer(Modifier.padding(10.dp))
 
         if (estado.cargando) {
             Carga()
@@ -120,6 +104,72 @@ fun CuerpoArtistas(viewModel: ArtistasViewModel, navegarChat: (String) -> Unit, 
         }
     }
 }
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BarraBusqueda(
+    estadoBusqueda: String,
+    actualizarBusqueda: (String) -> Unit,
+    ejecutarBusqueda: () -> Unit,
+    tipoBusqueda: String,
+    actualizarTipoBusqueda: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var isActive by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+        SearchBar(
+            query = estadoBusqueda,
+            onQueryChange = { actualizarBusqueda(it) },
+            onSearch = { ejecutarBusqueda() },
+            active = false,
+            onActiveChange = { isActive = false },
+            placeholder = { Text("Buscar artista...") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Buscar") },
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { expanded = true }) {
+                        Icon(Icons.Default.FilterList, contentDescription = "Filtros")
+                    }
+                    if (estadoBusqueda.isNotEmpty()) {
+                        IconButton(onClick = { actualizarBusqueda("") }) {
+                            Icon(Icons.Default.Close, contentDescription = "Borrar búsqueda")
+                        }
+                    }
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth(), // **Evita expansión vertical**
+            colors = SearchBarDefaults.colors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {}
+
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.align(alignment = Alignment.TopEnd)) {
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    listOf("Usuario", "Tags", "Presupuesto").forEach { tipo ->
+                        DropdownMenuItem(
+                            onClick = {
+                                actualizarTipoBusqueda(tipo)
+                                expanded = false
+                            },
+                            text = {
+                                Text(
+                                    tipo,
+                                    fontWeight = if (tipoBusqueda == tipo) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (tipoBusqueda == tipo) tertiaryContainerLight else Color.Black // Cambia color
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 
 @Composable
@@ -147,7 +197,7 @@ fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Box {
-            // Fondo con imagen del artista (si existe)
+
             if (imagenFondo.isNotEmpty()) {
                 AsyncImage(
                     model = imagenFondo,
@@ -162,11 +212,11 @@ fun ArtistaItem(artista: Usuario, navegarPerfil: (String) -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
-                        .background(Color.DarkGray) // Fondo sólido si no hay imagen
+                        .background(Color.DarkGray)
                 )
             }
 
-            // Nombre de usuario arriba a la izquierda con fondo oscuro
+
             Box(
                 modifier = Modifier
                     .align(Alignment.TopStart)

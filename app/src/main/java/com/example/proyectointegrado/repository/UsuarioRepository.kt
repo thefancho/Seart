@@ -27,7 +27,7 @@ interface UsuarioRepository {
 
     suspend fun getListaArtistas(excluirId: String): Respuesta<List<Usuario>>
 
-    suspend fun getArtistasPorNombre(nombre: String, excluirId: String): Respuesta<List<Usuario>>
+    suspend fun getArtistasPorUser(nombre: String, excluirId: String): Respuesta<List<Usuario>>
 
     suspend fun getArtistasPorTags(tag: String, excluirId: String): Respuesta<List<Usuario>>
 

@@ -50,6 +50,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.Dialog
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
+import com.example.proyectointegrado.ui.theme.secondaryContainerLight
+import com.example.proyectointegrado.ui.theme.tertiaryContainerLight
 import kotlinx.coroutines.launch
 
 
@@ -201,9 +204,9 @@ fun SolicitudEnviadaItem(
             Text(
                 text = "Estado: ${solicitud.estado}",
                 color = when (solicitud.estado) {
-                    EstadoSolicitud.PENDIENTE -> Color.Yellow
-                    EstadoSolicitud.ACEPTADA -> Color.Green
-                    EstadoSolicitud.RECHAZADA -> Color.Red
+                    EstadoSolicitud.PENDIENTE -> secondaryContainerLight
+                    EstadoSolicitud.ACEPTADA -> primaryContainerLight
+                    EstadoSolicitud.RECHAZADA -> tertiaryContainerLight
                 },
                 fontWeight = FontWeight.Bold
             )
@@ -269,9 +272,9 @@ fun SolicitudRecibidaItem(
             Text(
                 text = "Estado: ${solicitud.estado}",
                 color = when (solicitud.estado) {
-                    EstadoSolicitud.PENDIENTE -> Color.Yellow
-                    EstadoSolicitud.ACEPTADA -> Color.Green
-                    EstadoSolicitud.RECHAZADA -> Color.Red
+                    EstadoSolicitud.PENDIENTE -> secondaryContainerLight
+                    EstadoSolicitud.ACEPTADA -> primaryContainerLight
+                    EstadoSolicitud.RECHAZADA -> tertiaryContainerLight
                 },
                 fontWeight = FontWeight.Bold
             )

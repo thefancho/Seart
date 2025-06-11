@@ -52,7 +52,7 @@ class ArtistasViewModel @Inject constructor(
 
             val excluirId = userPreferences.getUserId().toString()
             val respuesta = when (_estado.value.tipoBusqueda) {
-                "Nombre" -> usuarioRepository.getArtistasPorNombre(_estado.value.estadoBusqueda, excluirId)
+                "Usuario" -> usuarioRepository.getArtistasPorUser(_estado.value.estadoBusqueda, excluirId)
                 "Tags" -> usuarioRepository.getArtistasPorTags(_estado.value.estadoBusqueda, excluirId)
                 "Presupuesto" -> {
                     val presupuesto = _estado.value.estadoBusqueda.toFloatOrNull()

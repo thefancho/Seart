@@ -21,8 +21,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.proyectointegrado.R
 import com.example.proyectointegrado.ui.theme.ProyectoIntegradoTheme
-import com.example.proyectointegrado.ui.theme.Purple40
-import com.example.proyectointegrado.ui.theme.Purple80
+import com.example.proyectointegrado.ui.theme.errorContainerLight
+import com.example.proyectointegrado.ui.theme.onPrimaryContainerLight
+import com.example.proyectointegrado.ui.theme.primaryContainerLight
 
 @Composable
 fun RegistroDialogo(
@@ -33,9 +34,9 @@ fun RegistroDialogo(
 ) {
     AlertDialog(
         modifier = modifier
-            .background(Purple80)
+            .background(primaryContainerLight)
             .padding(16.dp),
-        backgroundColor = Purple80,
+        backgroundColor =primaryContainerLight ,
         onDismissRequest = { onDismiss?.invoke()},
         title = {
             Text(
@@ -65,7 +66,7 @@ fun RegistroDialogo(
                     Text(
                         text = "Aceptar",
                         style = MaterialTheme.typography.button,
-                        color = Purple40
+                        color = onPrimaryContainerLight
                     )
                 }
                 TextButton(
@@ -75,7 +76,7 @@ fun RegistroDialogo(
                     Text(
                         text = "Ahora no",
                         style = MaterialTheme.typography.button,
-                        color = Purple40
+                        color = onPrimaryContainerLight
                     )
                 }
             }
