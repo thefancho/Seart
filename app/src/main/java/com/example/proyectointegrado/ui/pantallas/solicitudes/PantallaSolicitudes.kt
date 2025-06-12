@@ -179,15 +179,16 @@ fun CuerpoSolicitudesRecibidas(
         } else {
             LazyColumn {
                 items(estado.solicitudesRecibidas) { solicitud ->
-                    SolicitudRecibidaItem(
-                        solicitud = solicitud,
-                        actualizarEstado = { solicitudId, nuevoEstado -> viewModel.actualizarEstadoSolicitud(solicitudId, nuevoEstado) },
-                        obtenerNombreUsuario = { userId -> viewModel.obtenerNombreUsuario(userId) },
-                        eliminarSolicitud = { solicitudId -> viewModel.eliminarSolicitud(solicitudId) },
-                        crearChatConUsuario = viewModel::crearChatConUsuario,
-                        navegarChat = navegarChat,
-
-                    )
+                    if(solicitud.estado!=EstadoSolicitud.RECHAZADA){
+                        SolicitudRecibidaItem(
+                            solicitud = solicitud,
+                            actualizarEstado = { solicitudId, nuevoEstado -> viewModel.actualizarEstadoSolicitud(solicitudId, nuevoEstado) },
+                            obtenerNombreUsuario = { userId -> viewModel.obtenerNombreUsuario(userId) },
+                            eliminarSolicitud = { solicitudId -> viewModel.eliminarSolicitud(solicitudId) },
+                            crearChatConUsuario = viewModel::crearChatConUsuario,
+                            navegarChat = navegarChat
+                        )
+                    }
                 }
             }
         }
