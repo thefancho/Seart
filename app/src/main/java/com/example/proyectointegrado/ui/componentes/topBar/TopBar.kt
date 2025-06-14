@@ -46,7 +46,7 @@ fun TopBar(
         ),
         title = {
             Text(
-                text = titulo,
+                text = "",
                 maxLines = 1,
                 fontSize = 30.sp,
                 overflow = TextOverflow.Ellipsis

@@ -15,6 +15,8 @@ import com.example.proyectointegrado.ui.pantallas.perfil.PantallaPerfil
 import com.example.proyectointegrado.ui.pantallas.registro.PantallaRegistro
 import com.example.proyectointegrado.ui.pantallas.solicitudes.PantallaSolicitudes
 
+//archivo para la navegacion del proyecto
+
 @Composable
 fun NavegacionApp(navHostController: NavHostController, userPreferences: UserPreferences) {
     val userId = userPreferences.getUserId()

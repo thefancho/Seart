@@ -20,6 +20,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+//Archivo para la inyeccion de dependecias con hilt
+
 @Module
 @InstallIn(SingletonComponent::class )
 class AppModule {

@@ -30,7 +30,7 @@ class MisChatsViewModel @Inject constructor(
     init {
         cargarChats()
     }
-
+    //carga los chats de un usuario
     private fun cargarChats() {
         viewModelScope.launch {
             _estado.value = _estado.value.copy(cargando = true)
@@ -44,7 +44,7 @@ class MisChatsViewModel @Inject constructor(
                     val nombresParticipantes = chat.participantes.mapNotNull { id ->
                         val nombreRespuesta = usuarioRepository.getUserNameById(id)
                         if (nombreRespuesta is Respuesta.Exito) nombreRespuesta.dato else null
-                    }.filter { it != userName } // ✅ Filtra el nombre del usuario logueado
+                    }.filter { it != userName }
 
                     chat.copy(participantes = nombresParticipantes)
                 } ?: emptyList()

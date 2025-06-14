@@ -36,7 +36,7 @@ class ChatViewModel @Inject constructor(
                 is Respuesta.Fracaso -> {
                     Log.e("ChatViewModel", "Error al cargar mensajes: ${resultado.e.message}")
                 }
-                Respuesta.Cargando -> TODO()
+                Respuesta.Cargando -> {}
             }
         }
     }
@@ -61,7 +61,7 @@ class ChatViewModel @Inject constructor(
                 is Respuesta.Fracaso -> {
                     Log.e("ChatViewModel", "Error al enviar mensaje")
                 }
-                Respuesta.Cargando -> TODO()
+                Respuesta.Cargando -> {}
             }
         }
     }
@@ -69,7 +69,7 @@ class ChatViewModel @Inject constructor(
     fun obtenerUserIdActual(): String {
         return userPreferences.getUserId() ?: "UsuarioDesconocido"
     }
-
+    //obtiene el nombre del otro para mostrarlo
     fun obtenerNombreOtroUsuario(chatId: String) {
         viewModelScope.launch {
             when (val resultadoChat = chatRepository.obtenerChat(chatId)) {
@@ -85,7 +85,7 @@ class ChatViewModel @Inject constructor(
                                 Log.e("ChatViewModel", "Error al obtener el nombre: ${resultadoNombre.e.message}")
                             }
 
-                            Respuesta.Cargando -> TODO()
+                            Respuesta.Cargando -> {}
                         }
                     }
                 }
@@ -93,9 +93,9 @@ class ChatViewModel @Inject constructor(
                     Log.e("ChatViewModel", "Error al obtener el chat: ${resultadoChat.e.message}")
                 }
 
-                Respuesta.Cargando -> TODO()
+                Respuesta.Cargando -> {}
+                }
             }
         }
     }
-
 }

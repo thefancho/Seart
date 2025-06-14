@@ -11,10 +11,13 @@ import com.google.firebase.firestore.Query
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+//implementacion de el repositorio de chats de firebase
+
 class ChatRepositoryImpl @Inject constructor(
     private val db: FirebaseFirestore
 ) : ChatRepository {
 
+    //crea un chat si no exixte
     override suspend fun createChatIfNotExists(userId1: String, userId2: String): Respuesta<String> {
         return try {
             val chatRef = db.collection("chats")
@@ -45,7 +48,7 @@ class ChatRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-
+    //obtiene una lista de todos los chats de un usuario
     override suspend fun getUserChats(userId: String): Respuesta<List<Chat>> {
         return try {
             val querySnapshot = db.collection("chats")
@@ -69,7 +72,7 @@ class ChatRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-
+    //obtiene un chat en concreto por id
     override suspend fun obtenerChat(chatId: String): Respuesta<Chat> {
         return try {
             val chatDoc = db.collection("chats").document(chatId).get().await()
@@ -87,7 +90,7 @@ class ChatRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-
+    //crea un mensaje en un chat
     override suspend fun enviarMensaje(chatId: String, mensaje: Mensaje): Respuesta<Unit> {
         return try {
             val chatRef = db.collection("chats").document(chatId)
@@ -100,7 +103,7 @@ class ChatRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
-
+    //obtiene la lista de mensajes de un chat
     override suspend fun obtenerMensajes(chatId: String): Respuesta<List<Mensaje>> {
         return try {
             val chatDoc = db.collection("chats").document(chatId).get().await()

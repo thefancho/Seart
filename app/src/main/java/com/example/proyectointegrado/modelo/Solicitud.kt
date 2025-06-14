@@ -1,5 +1,7 @@
 package com.example.proyectointegrado.modelo
 
+//modelo de la solicitud
+
 data class Solicitud(
     val id: String = "",
     val artistaId: String = "",
@@ -9,6 +11,8 @@ data class Solicitud(
     val estado: EstadoSolicitud = EstadoSolicitud.PENDIENTE,
     val fechaCreacion: Long = System.currentTimeMillis()
 )
+
+//estados de la solicitud
 
 enum class EstadoSolicitud {
     PENDIENTE, ACEPTADA, RECHAZADA

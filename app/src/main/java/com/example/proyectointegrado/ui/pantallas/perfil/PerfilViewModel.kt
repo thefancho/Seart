@@ -339,6 +339,7 @@ class PerfilViewModel @Inject constructor(
             }
         }
     }
+
     private fun enviarNuevaSolicitud(artistaId: String, descripcion: String, presupuesto: Float) {
         viewModelScope.launch {
             val idUsuarioActual = userPreferences.getUserId()

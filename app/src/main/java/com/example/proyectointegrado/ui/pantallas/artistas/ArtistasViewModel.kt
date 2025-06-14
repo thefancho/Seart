@@ -25,7 +25,7 @@ class ArtistasViewModel @Inject constructor(
     val estado: StateFlow<ArtistasEstado> = _estado.asStateFlow()
 
 
-
+    //al iniciar carga una lista de artistas aleatorios
     init {
         viewModelScope.launch {
             _estado.value = _estado.value.copy(cargando = true)
@@ -38,6 +38,7 @@ class ArtistasViewModel @Inject constructor(
             }
         }
     }
+
     fun actualizarBusqueda(nuevoTexto: String) {
         _estado.value = _estado.value.copy(estadoBusqueda = nuevoTexto)
     }
@@ -45,6 +46,7 @@ class ArtistasViewModel @Inject constructor(
     fun actualizarTipoBusqueda(nuevoTipo: String) {
         _estado.value = _estado.value.copy(tipoBusqueda = nuevoTipo)
     }
+    //obtiene artistas en base del tipo de busqueda
     fun ejecutarBusqueda() {
         viewModelScope.launch {
             _estado.value = _estado.value.copy(cargando = true)

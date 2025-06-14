@@ -1,5 +1,7 @@
 package com.example.proyectointegrado.navegacion
 
+//rutas para la navegacion
+
 sealed class PantallasApp(val ruta:String){
     data object PantallaLogin: PantallasApp("login_pantalla")
     data object PantallaRegistro: PantallasApp("registro_pantalla")

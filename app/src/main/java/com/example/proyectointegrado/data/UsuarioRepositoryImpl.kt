@@ -7,10 +7,13 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+//implementacion de el repositorio de los usuarios de firebase
+
 class UsuarioRepositoryImpl @Inject constructor(
     private val db: FirebaseFirestore
 ): UsuarioRepository {
 
+    //crea un usuario en la base de datos
     override suspend fun saveUserToFirestore(usuario: Usuario): Respuesta<Unit> {
         return try {
             db.collection("usuarios")
@@ -22,6 +25,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //actualiza la informacion de un usuario
     override suspend fun updateUserInFirestore(userId: String, nuevosDatos: Map<String, Any?>): Respuesta<Unit> {
         return try {
             db.collection("usuarios")
@@ -33,6 +37,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //comprueba si ya existe un usuario con ese email
     override suspend fun isUserExistsEmail(email: String): Respuesta<Boolean> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -45,6 +50,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //comprueba si ya existe un usuario con ese usuario
     override suspend fun isUserExistsUser(User: String): Respuesta<Boolean> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -57,6 +63,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene el id de usuario con su email
     override suspend fun getUserIdByEmail(email: String): Respuesta<String?> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -74,6 +81,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene el id de usuario con su nombre
     override suspend fun getUserIdByUserName(user: String): Respuesta<String?> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -91,6 +99,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene el nombre de usuario del usuario con su id
     override suspend fun getUserNameById(userId: String): Respuesta<String?> {
         return try {
             val documentSnapshot = db.collection("usuarios").document(userId).get().await()
@@ -100,6 +109,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene el nombre del usuario con su id
     override suspend fun getUserUserById(userId: String): Respuesta<String?> {
         return try {
             val documentSnapshot = db.collection("usuarios").document(userId).get().await()
@@ -109,6 +119,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene el usuario con du if
     override suspend fun getUserById(userId: String): Respuesta<Usuario?> {
         return try {
             val documentSnapshot = db.collection("usuarios")
@@ -126,6 +137,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene una lista de 10 artistas aleatorios excluyendo al propio usuario si lo es
     override suspend fun getListaArtistas(excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -145,6 +157,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene una lista de 10 artistas por su nombre de usuario excluyendo al propio usuario si lo es
     override suspend fun getArtistasPorUser(nombre: String, excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -165,6 +178,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene una lista de 10 artistas por sus tags excluyendo al propio usuario si lo es
     override suspend fun getArtistasPorTags(tag: String, excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val querySnapshot = db.collection("usuarios")
@@ -184,6 +198,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //obtiene una lista de 10 artistas rango de precios excluyendo al propio usuario si lo es
     override suspend fun getArtistasPorPresupuesto(presupuesto: Float, excluirId: String): Respuesta<List<Usuario>> {
         return try {
             val artistasMin = db.collection("usuarios")
@@ -217,6 +232,7 @@ class UsuarioRepositoryImpl @Inject constructor(
             Respuesta.Fracaso(e)
         }
     }
+    //comprueba si un usuario en concreto es artista
     override suspend fun isUserArtist(userId: String): Respuesta<Boolean> {
         return try {
             val documentSnapshot = db.collection("usuarios")
