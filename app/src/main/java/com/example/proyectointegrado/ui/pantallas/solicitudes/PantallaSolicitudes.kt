@@ -303,7 +303,7 @@ fun SolicitudRecibidaItem(
                 fontWeight = FontWeight.Bold
             )
             Text(text = solicitud.descripcion, modifier = Modifier.padding(top = 4.dp))
-            Text(text = "Presupuesto: €${solicitud.presupuesto}", color = secondaryLight)
+            Text(text = "Presupuesto: €${solicitud.presupuesto}", color = onPrimaryLight)
             Spacer(modifier = Modifier.padding(8.dp))
 
             Text(
