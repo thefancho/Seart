@@ -46,7 +46,6 @@ Crear un espacio donde los artistas puedan mostrar su trabajo y recibir encargos
 ---
 
 ## Estado del proyecto
-Proyecto funcional a nivel de pruebas.  
-No está publicado en Google Play, pero puede ejecutarse localmente con Firebase configurado.
+Actualmente inoperativo por un cambio en el funcionamiento de el registro en firebase 
 
 
